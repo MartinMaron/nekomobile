@@ -55,8 +55,8 @@ public class BarcodeHelper {
         if (mBarcode.trim().startsWith("P") && mBarcode.length() > 50 ){
             String[] retString = mBarcode.split("\\+");
             for (String _line : retString){
-                if (_line.startsWith("P")) ret_val.setArtikelnummer(_line.replace("P",""));
-                if (_line.startsWith("S")) ret_val.setGeraetenummer(_line.replace("S",""));
+                if (_line.startsWith("P")) ret_val.setArtikelnummer(_line.replace("P","").replace(" ",""));
+                if (_line.startsWith("S")) ret_val.setGeraetenummer(_line.replace("S","").replace(" ",""));
             }
 
 //            ret_val.setArtikelnummer(retString[0].substring(1));
@@ -107,14 +107,14 @@ public class BarcodeHelper {
         public FunkModel getFunkModel(){
            List<FunkModel> q = Dict.getInstance().getFunkModels()
                     .stream()
-                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer))
+                    .filter(r -> r.getArtikelnummer().replace(" ","").equals(mArtikelnummer))
                     .collect(Collectors.toList());
            return q.size() > 0 ? q.get(0): null ;
         }
         public ZaehlerModel getZaehlerModel(){
             List<ZaehlerModel> q = Dict.getInstance().getZaehlerModels()
                     .stream()
-                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer))
+                    .filter(r -> r.getArtikelnummer().replace(" ","").equals(mArtikelnummer))
                     .collect(Collectors.toList());
             return q.size() > 0 ? q.get(0): null ;
         }
