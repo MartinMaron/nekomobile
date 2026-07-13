@@ -107,14 +107,14 @@ public class BarcodeHelper {
         public FunkModel getFunkModel(){
            List<FunkModel> q = Dict.getInstance().getFunkModels()
                     .stream()
-                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer))
+                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer.replace("-","").replace(" ", "")))
                     .collect(Collectors.toList());
            return q.size() > 0 ? q.get(0): null ;
         }
         public ZaehlerModel getZaehlerModel(){
             List<ZaehlerModel> q = Dict.getInstance().getZaehlerModels()
                     .stream()
-                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer))
+                    .filter(r -> r.getArtikelnummer().equals(mArtikelnummer.replace("-","").replace(" ", "")))
                     .collect(Collectors.toList());
             return q.size() > 0 ? q.get(0): null ;
         }

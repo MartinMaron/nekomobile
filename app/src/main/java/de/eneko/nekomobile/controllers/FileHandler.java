@@ -123,7 +123,7 @@ public class FileHandler
             String[] list = dir.list();
             if (list != null) {
                 for (String file : list) {
-                    if (file.endsWith("neko.xml")) {
+                    if (file.endsWith("neko.xml") && !file.startsWith(".trashed")) {
                         try {
                             Route route = loadFile(GlobalConst.PATH_NEKOMOBILE + "/" + file,true, sourceActivity);
                             Calendar validDate = Calendar.getInstance();
