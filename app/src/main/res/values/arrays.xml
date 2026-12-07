@@ -667,10 +667,10 @@
         <item>1404@Qundis Caloric 5.5@True@HKV@ @HCA50008B3C000000@ @ @1@True@False@True@8@</item>
         <item>1405@Qundis Modularis KWZ Up. Deltamess Qn 1,5 @True@KWZ@MOD@@ @ @1@False@True@True@7@</item>
         <item>1406@Qundis Modularis KWZ AP. 110mm@True@KWZ@MOD@@ @ @1@False@True@True@7@</item>
-        <item>1407@Qundis Modularis KWZ Up. MOE Qn 1,5@True@KWZ@MOD@WMM40000A00100V00@ @ @1@False@True@True@7@</item>
-        <item>1408@Qundis Modularis WWZ Up. MOE Qn 1,5@True@WWZ@MOD@WMM40010A00100V00@ @ @1@False@True@True@6@</item>
+        <item>1407@Qundis Modularis KWZ Up. MOE Qn 1,5@True@KWZ@MOD@@ @ @1@False@True@True@7@</item>
+        <item>1408@Qundis Modularis WWZ Up. MOE Qn 1,5@True@WWZ@MOD@@ @ @1@False@True@True@6@</item>
         <item>1409@Qundis WMZ - Qn 1,5 - Allmess@True@WMZ@ @HMR5000G882000010@ @ @1@False@False@True@4@</item>
-        <item>1410@Qundis Modularis KWZ Up. Minol MB 3 Qn 1,5@True@KWZ@MOD@WMM40000J00100V00@ @ @1@False@True@True@7@</item>
+        <item>1410@Qundis Modularis KWZ Up. Minol MB 3 Qn 1,5@True@KWZ@MOD@@ @ @1@False@True@True@7@</item>
         <item>1411@Qundis WMZ - Qn 1,5 - AP 110mm@True@WMZ@ @HMR5000G102000010@ @ @1@False@False@True@4@</item>
         <item>1412@Qundis Modularis WWZ Up. Minol MB 3 Qn 1,5@True@WWZ@MOD@@ @ @1@False@True@True@6@</item>
         <item>1413@Qundis Modularis WWZ Up. Deltamess Qn 1,5 @True@WWZ@MOD@@ @ @1@False@True@True@6@</item>
@@ -692,9 +692,9 @@
         <item>1430@Qundis Modularis KWZ Up. VZ/MBZ Qn 1,5@True@KWZ@MOD@@ @ @1@False@True@True@7@</item>
         <item>1431@Qundis Modularis WWZ Up. VZ/MBZ Qn 1,5@True@WWZ@MOD@@ @ @1@False@True@True@6@</item>
         <item>1432@Sontex 868 OMS@True@HKV@ @0878R22E004@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@False@ @</item>
-        <item>1433@Sontex RWM- OMS Ei6500 Typ C@True@RWM@ @EI6500SA2ORE001@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@False@ @</item>
+        <item>1433@Sontex RWM- OMS Ei6500 Typ C@True@RWM@ @EI6500SA2ORE001@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@True@ @</item>
         <item>1434@Sontex OMS mit Fernfühler@True@HKV@ @@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@False@ @</item>
-        <item>1435@Qundis WMZ - Qn 3,5 - Wärme u. Kälte BL. 150mm@True@WMZ@ @HBR500BG409500050@ @ @1@False@False@True@13@</item>
+        <item>1435@Qundis WMZ - Qn 3,5 - Wärme u. Kälte BL. 150mm@True@WMZ@ @HBR500AG409500050@ @ @1@False@False@True@13@</item>
         <item>1436@Qundis WMZ - Qn 6 - Wärme u. Kälte BL. 150mm@True@WMZ@ @HBR500BG609500050@ @ @1@False@False@True@13@</item>
         <item>1437@Sontex OMS WMZ SC739 Qn 1,5 BL.110mm@True@WMZ@ @0739RL141W11E0X@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@False@ @</item>
         <item>1439@Qundis EHKV Caloric 5.5 (ohne Funk)@False@HKV@ @@ @ @1@False@False@False@ @</item>
@@ -808,7 +808,7 @@
         <item>1553@Qundis KWZ Up. Allmess Qn 1,5@True@KWZ@ @WME5010G631100V00@ @ @1@False@False@True@7@</item>
         <item>1554@Qundis WWZ Up. Allmess Qn 1,5@True@WWZ@ @WME5011G631100V00@ @ @1@False@False@True@6@</item>
         <item>1555@Qundis Caloric 5.5 (SON-P6)@True@HKV@ @@ @ @1@True@False@True@8@</item>
-        <item>1556@Qundis WMZ - Qn 10 - Wärme u. Kälte BL. 200mm G 2"@True@WMZ@ @@ @ @1@False@False@True@13@</item>
+        <item>1556@Qundis WMZ - Qn 10 - Wärme u. Kälte BL. 200mm G 2"@True@WMZ@ @HBR500AG8A9500050@ @ @1@False@False@True@13@</item>
         <item>1557@Qundis WMZ - Qn 10 - Wärme u. Kälte BL. 300mm G 2"@True@WMZ@ @HBR500AG9A9500050@ @ @1@False@False@True@13@</item>
         <item>1558@Qundis WMZ - Qn 6 - Wärmezähler BL. 260mm DN 32 G 1 1/2" @True@WMZ@ @50595015H4@ @ @1@False@False@True@4@</item>
         <item>1559@Qundis WWZ Up. Techem Qn 1,5@True@WWZ@ @WME5011G831100V00@ @ @1@False@False@True@6@</item>
@@ -818,14 +818,15 @@
         <item>1563@Qundis WWZ Up. Brunata H3 Qn 1,5@True@WWZ@ @WME5011TC11100V00@ @ @1@False@False@True@6@</item>
         <item>1564@Qundis KWZ Up. Brunata H3 Qn 1,5@True@KWZ@ @WME5010TC11100V00@ @ @1@False@False@True@7@</item>
         <item>1565@Qundis KWZ Ap.110mm Qn 1,5@True@KWZ@ @WME5010T101100V00@ @ @1@False@False@True@7@</item>
-        <item>1566@Qundis WWZ Ap.110mm Qn 1,5@True@WWZ@ @WME5011T101100V00@ @ @1@False@False@True@7@</item>
+        <item>1566@Qundis WWZ Ap. 110mm Qn 1,5@True@WWZ@ @WME5011T101100V00@ @ @1@False@False@True@6@</item>
         <item>1567@Qundis WMZ - Qn2.5 - AP 130mm@True@WMZ@ @HMR5000G202000010@ @ @1@False@False@True@4@</item>
         <item>1568@Qundis KWZ Ap.80mm Qn 1,5@True@KWZ@ @WME5000T001100V00@ @ @1@False@False@True@7@</item>
         <item>1569@Qundis KWZ Up. MOE Qn 1,5@True@KWZ@ @WME5000TA11100V00@ @ @1@False@False@True@7@</item>
         <item>1570@Qundis WWZ Up. MOE Qn 1,5@True@WWZ@ @WME5001TA11100V00@ @ @1@False@False@True@7@</item>
         <item>1571@Superaqua OMS Up. Kaltwasserzähler Techem @True@KWZ@ @SQ1M412R210000@http://www.sontex.com/WirelessMBus-read@Auslesen WirelessMBus@1@False@False@False@ @</item>
+        <item>1572@Qundis Gateway@False@GAT@ @@ @ @1@False@False@False@ @</item>
+        <item>1573@Qundis WWZ Ap. 80mm Qn 1,5@True@WWZ@ @WME5001T001100V00@ @ @1@False@False@True@6@</item>
     </array>
-
     <array name="rwm_Austauschgrund">
         <item>XX;kein Austausch </item>
         <item>ST;Standardtausch</item>
