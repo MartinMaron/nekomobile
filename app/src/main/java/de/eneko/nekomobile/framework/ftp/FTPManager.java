@@ -132,6 +132,8 @@ public class FTPManager {
                             String[] fileList = null;
                             for(File androidfile: Arrays.stream(dir.listFiles()).filter(r -> r.isFile()).collect(Collectors.toList()))
                             {
+                                String ppp = downloadPaths.get(j).getFTPPath();
+
                                 ftpHelper.ftpChangeDirectory("/" + downloadPaths.get(j).getFTPPath());
                                 String ftpFileName = androidfile.getName();
                                 if (androidfile.getName().endsWith(".neko.jpg")) {
@@ -144,6 +146,8 @@ public class FTPManager {
                                 }else{
                                     ftpFileName = androidfile.getName();
                                 }
+
+                                String ggg = ftpHelper.ftpGetCurrentWorkingDirectory();
 
                                 FTPFile[] ftpFiles = ftpHelper.mFTPClient.listFiles(ftpHelper.ftpGetCurrentWorkingDirectory());
                                 // die Dateien mit gleichen Namen werden synchronisiert

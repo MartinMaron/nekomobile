@@ -144,7 +144,9 @@ public class FTPClientFunctions {
 
     public boolean ftpChangeDirectory(String directory_path) {
         try {
-            mFTPClient.changeWorkingDirectory(directory_path);
+            if (mFTPClient.changeWorkingDirectory(directory_path)) {
+                return true;
+            }
             if (mFTPClient.getReplyCode() == 550){
                 mFTPClient.makeDirectory(directory_path);
             }
@@ -309,6 +311,8 @@ public class FTPClientFunctions {
 
             // change working directory to the destination directory
             // if (ftpChangeDirectory(desDirectory)) {
+            String fffff = mFTPClient.printWorkingDirectory();
+            System.out.println(fffff);
             status = mFTPClient.storeFile(desFileName, srcFileStream);
             // }
 
