@@ -1,28 +1,20 @@
 package de.eneko.nekomobile.framework.ftp;
 
 import android.Manifest;
-import android.content.DialogInterface;
 import android.content.pm.PackageManager;
 import android.os.Handler;
-import android.os.Message;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AlertDialog;
 
 import org.apache.commons.net.ftp.FTPFile;
 
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.MainActivity;
-import de.eneko.nekomobile.controllers.FileHandler;
 
 
 public class FTPManager {
@@ -33,378 +25,163 @@ public class FTPManager {
     public static final String EXIM_PATH = GlobalConst.NEKOMOBILE_USER + "/exim";
     public static final String BILDER_PATH = GlobalConst.NEKOMOBILE_USER + "/bilder";
 
-    private MainActivity mMainActivity = null;
-    protected String email = null;
-    protected String username = null;
-    protected List<String> currentlyDownloadedFiles = null;
-    protected List<PathPair> downloadPaths = null;
-    protected FTPClientFunctions ftpHelper = new FTPClientFunctions();;
-
-    private String ftpHost = "91.13.160.64"; //"neko.dyndns-remote.com"; //"91.42.236.106";
     private String uname = "nekoadmin";
     private String haslo = "neko2008";
     private int port = 21;
-    private Handler responseHandler;
-    private DownloadRunnable dr;
+    private final MainActivity activity;
+    private static final String DEFAULT_HOST = "eneko.zapto.org";
+    private static final int STORAGE_REQUEST = 4100;
+    private static final java.util.concurrent.Executor EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private String ftpHost = DEFAULT_HOST;
+    private Runnable pendingTransfer;
+    private String pendingPermission;
 
-
-
-    public FTPManager(MainActivity mainActivity) {
-        mMainActivity = mainActivity;
-
-   }
-
-    public void download(Handler pResponseHandler) {
-        downloadPaths = new ArrayList<PathPair>();
-        downloadPaths.add(new PathPair(NEKOMOBILE_PATH,GlobalConst.PATH_NEKOMOBILE));
-        downloadPaths.add(new PathPair(SONTEX_PATH,GlobalConst.PATH_SONTEX));
-        downloadPaths.add(new PathPair(EXIM_PATH,GlobalConst.PATH_EXIM));
-        downloadPaths.add(new PathPair(QUNDIS_PATH,GlobalConst.PATH_QUNDIS));
-        responseHandler = pResponseHandler;
-        currentlyDownloadedFiles = new ArrayList<String>();
-        performDownloadWithSetPermissions();
-    }
-    public void upload(Handler pResponseHandler) {
-        downloadPaths = new ArrayList<PathPair>();
-        downloadPaths.add(new PathPair(NEKOMOBILE_PATH,GlobalConst.PATH_NEKOMOBILE));
-        downloadPaths.add(new PathPair(SONTEX_PATH,GlobalConst.PATH_SONTEX));
-        downloadPaths.add(new PathPair(EXIM_PATH,GlobalConst.PATH_EXIM));
-        downloadPaths.add(new PathPair(QUNDIS_PATH,GlobalConst.PATH_QUNDIS));
-        responseHandler = pResponseHandler;
-        performUploadWithSetPermissions();
-    }
-    public void uploadFiles(Handler pResponseHandler) {
-        downloadPaths = new ArrayList<PathPair>();
-        downloadPaths.add(new PathPair(BILDER_PATH,GlobalConst.PATH_NEKOMOBILE_PICTURES));
-        responseHandler = pResponseHandler;
-        performUploadWithSetPermissions();
+    public FTPManager(MainActivity activity) {
+        this.activity = activity;
     }
 
-    // region FileUpload
-    private void performUploadWithSetPermissions() {
-        if (hasPermissionsForAction(FileAction.UPLOAD)) {
-            performUploadCore();
-            return;
+    public void setFtpHost(String host) {
+        ftpHost = host.trim().isEmpty() ? DEFAULT_HOST : host.trim();
+    }
+
+    public void download(Handler handler) {
+        start(handler, true, false);
+    }
+
+    public void upload(Handler handler) {
+        start(handler, false, false);
+    }
+
+    public void uploadFiles(Handler handler) {
+        start(handler, false, true);
+    }
+
+    private void start(Handler handler, boolean download, boolean photos) {
+        String host = ftpHost;
+        Runnable transfer = () -> EXECUTOR.execute(() -> sync(handler, host, download, photos));
+        String permission = download || photos ? Manifest.permission.WRITE_EXTERNAL_STORAGE
+                : Manifest.permission.READ_EXTERNAL_STORAGE;
+        if (ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED) {
+            transfer.run();
+        } else if (pendingTransfer == null) {
+            pendingTransfer = transfer;
+            pendingPermission = permission;
+            ActivityCompat.requestPermissions(activity, new String[]{permission}, STORAGE_REQUEST);
         }
+    }
 
-        if (shouldDisplayRationaleForAction(FileAction.UPLOAD)) {
-            new AlertDialog.Builder(mMainActivity)
-                    .setMessage("This app requires storage access to download and upload files.")
-                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            requestPermissionsForAction(FileAction.UPLOAD);
-                        }
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .create()
-                    .show();
+    public void onPermissionResult(int requestCode, Handler handler) {
+        if (requestCode != STORAGE_REQUEST || pendingTransfer == null) return;
+        Runnable transfer = pendingTransfer;
+        pendingTransfer = null;
+        if (ContextCompat.checkSelfPermission(activity, pendingPermission) == PackageManager.PERMISSION_GRANTED) {
+            transfer.run();
         } else {
-            requestPermissionsForAction(FileAction.UPLOAD);
+            notify(handler, "FTP benötigt die Speicherfreigabe. Bitte in den App-Einstellungen erlauben.");
         }
     }
-    private void performUploadCore() {
-        // ein neuer Thread wird gestartet: dieser arbeitet unabhängig vom MainUIThread
-        new Thread(new UploadRunnable(responseHandler)){
-            @Override
-            public synchronized void start() {
-                super.start();
-                responseHandler.post(dr);
+
+    private void sync(Handler handler, String host, boolean download, boolean photos) {
+        int count = 0;
+        try (FTPClientFunctions ftp = new FTPClientFunctions()) {
+            ftp.connect(host, uname, haslo, port);
+            String[][] paths = photos
+                    ? new String[][]{{BILDER_PATH, GlobalConst.PATH_NEKOMOBILE_PICTURES}}
+                    : new String[][]{{NEKOMOBILE_PATH, GlobalConst.PATH_NEKOMOBILE},
+                            {SONTEX_PATH, GlobalConst.PATH_SONTEX}, {EXIM_PATH, GlobalConst.PATH_EXIM},
+                            {QUNDIS_PATH, GlobalConst.PATH_QUNDIS}};
+            for (String[] path : paths) {
+                File local = new File(path[1]);
+                if (!download && !local.exists()) continue;
+                String remote = "/" + path[0];
+                ftp.changeDirectory(remote);
+                count += download ? downloadDirectory(ftp, local) : uploadDirectory(ftp, local, remote);
             }
-        }.start();
-    }
-    /* Runnable wird mit mit Handler (Looper)
-    aus dem MainUIThread versehen.
-    Diese technik ermöglicht die Kommunikation mit dem MainUIThread*/
-    class UploadRunnable implements Runnable{
-        Handler uiHandler;
-
-        public UploadRunnable(Handler uiHandler){
-            this.uiHandler=uiHandler;
+            notify(handler, count + (download ? " Datei(en) heruntergeladen" : " Datei(en) hochgeladen"));
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.e(TAG, "FTP-Abgleich mit " + host, e);
+            notify(handler, "FTP-Fehler (" + host + "): " + e.getMessage());
         }
-        public void run(){
-            try {
-                boolean status = false;
-                for(int j = 0; j < downloadPaths.size(); j++){
-                    if (ftpHelper.ftpConnect("eneko.zapto.org",uname,haslo,port)){
-                        File dir = new File(downloadPaths.get(j).getAndroidTargetPath());
-                        if (dir!=null && dir.listFiles() != null && dir.listFiles().length > 0){
-                            String[] fileList = null;
-                            for(File androidfile: Arrays.stream(dir.listFiles()).filter(r -> r.isFile()).collect(Collectors.toList()))
-                            {
-                                String ppp = downloadPaths.get(j).getFTPPath();
+    }
 
-                                ftpHelper.ftpChangeDirectory("/" + downloadPaths.get(j).getFTPPath());
-                                String ftpFileName = androidfile.getName();
-                                if (androidfile.getName().endsWith(".neko.jpg")) {
-                                    String[] dropBoxPathCore = androidfile.getName().split("#");
-                                    String[] ftpFolderPath = dropBoxPathCore[0].split("@");
-                                    for (int i = 0; i < ftpFolderPath.length; i++){
-                                        ftpHelper.ftpChangeDirectory(ftpFolderPath[i]);
-                                    }
-                                    ftpFileName = dropBoxPathCore[1].replace("#","");
-                                }else{
-                                    ftpFileName = androidfile.getName();
-                                }
-
-                                String ggg = ftpHelper.ftpGetCurrentWorkingDirectory();
-
-                                FTPFile[] ftpFiles = ftpHelper.mFTPClient.listFiles(ftpHelper.ftpGetCurrentWorkingDirectory());
-                                // die Dateien mit gleichen Namen werden synchronisiert
-                                // neue Dateien werden zu dropBox gesendet
-                                if (androidfile.isFile() && androidfile.exists()) {
-
-                                    // suchen der entsprechenden Datei im Ordner
-                                    List<FTPFile> l = Arrays.stream(ftpFiles).filter(r -> r.isFile() && r.getName().contains(androidfile.getName())).collect(Collectors.toList());
-                                    //wenn die Datei vorhanden ist wird geprüft ob die Datei bereits in neko eingelesen wurde
-                                    //ansonsten wird neue Datei erzeugt
-                                    //Mehr als eine Datei dürfte es nicht geben
-
-                                    if (l.size()==1) {
-                                        if (! l.get(0).getName().contains("XXX_DONE_XXX_")){
-                                            Message msg = new Message();
-                                            msg.obj = l.get(0).getName().replace("File :: ","") + " wird hochgeladen";
-                                            /* Send result back to UI Thread Handler */
-                                            uiHandler.sendMessage(msg);
-                                            tryUploadFile(androidfile,l.get(0).getName());
-                                        }
-                                    }else if (l.size()==0) {
-                                        Message msg = new Message();
-                                        msg.obj = ftpFileName.replace("File :: ","") + " wird hochgeladen";
-                                        /* Send result back to UI Thread Handler */
-                                        uiHandler.sendMessage(msg);
-                                        tryUploadFile(androidfile,ftpFileName);
-                                    }
-                                }
-                            }
-                        }
-                    }
+    private int uploadDirectory(FTPClientFunctions ftp, File directory, String remote) throws IOException {
+        File[] localFiles = directory.listFiles();
+        if (localFiles == null) throw new IOException("Ordner nicht lesbar: " + directory);
+        int count = 0;
+        FTPFile[] entries = ftp.listFiles();
+        for (File file : localFiles) {
+            if (!file.isFile()) continue;
+            String name = file.getName();
+            if (name.startsWith("ftp-") && name.endsWith(".part")) continue;
+            boolean photo = name.endsWith(".neko.jpg");
+            FTPFile[] candidates = entries;
+            if (photo) {
+                String[] parts = name.split("#", -1);
+                String[] folders = parts[0].split("@", -1);
+                if (parts.length != 2 || folders.length != 2 || !isPhotoPathPart(folders[0])
+                        || !isPhotoPathPart(folders[1]) || !isPhotoPathPart(parts[1])) continue;
+                String base = "/" + BILDER_PATH;
+                String property = base + "/" + folders[0];
+                String destination = property + "/" + folders[1];
+                ftp.changeDirectory(base);
+                ftp.changeDirectory(property);
+                ftp.changeDirectory(destination);
+                ftp.verifyDirectory(destination);
+                candidates = ftp.listFiles();
+                name = parts[1];
+            }
+            int matches = 0;
+            String targetName = name;
+            for (FTPFile entry : candidates) {
+                if (entry.isFile() && entry.getName().contains(name)) {
+                    targetName = entry.getName();
+                    matches++;
                 }
-            } catch (Exception err) {
-                err.printStackTrace();
+            }
+            if (matches == 0 || (matches == 1 && !targetName.contains("XXX_DONE_XXX_"))) {
+                ftp.upload(file, photo ? name : targetName);
+                count++;
+                if (photo && !file.delete()) throw new IOException("Hochgeladen, lokal nicht gelöscht: " + name);
+            }
+            if (photo) ftp.changeDirectory(remote);
+        }
+        return count;
+    }
+
+    private int downloadDirectory(FTPClientFunctions ftp, File directory) throws IOException {
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Ordner fehlt: " + directory);
+        int count = 0;
+        for (FTPFile entry : ftp.listFiles()) {
+            String name = entry.getName();
+            if (!entry.isFile() || !new File(name).getName().equals(name)) continue;
+            if (name.startsWith("XXX_DONE_XXX_")) {
+                File original = new File(directory, name.substring("XXX_DONE_XXX_".length()));
+                if (original.isFile()) archiveFile(directory, original);
+            } else if (!new File(directory, name).exists()) {
+                ftp.download(name, directory);
+                count++;
             }
         }
+        return count;
+    }
 
-        private void tryUploadFile(File pAndroidTargetPath, String filename) throws IOException {
-            if(ftpHelper.ftpUpload(pAndroidTargetPath.getAbsolutePath(),filename)){
-               if (pAndroidTargetPath.getName().contains("neko.jpg")){
-                    //nekointerne bilder werden nach übertragung gelöscht '
-                   pAndroidTargetPath.delete();
-               }
-            }
+    private void archiveFile(File directory, File original) throws IOException {
+        File archive = new File(directory, "archive");
+        if (!archive.isDirectory() && !archive.mkdirs()) throw new IOException("Archiv fehlt: " + archive);
+        String stamp = new SimpleDateFormat("dd.MM.yyyy_HH", java.util.Locale.ROOT)
+                .format(new Date(original.lastModified()));
+        if (!original.renameTo(new File(archive, stamp + "_" + original.getName()))) {
+            throw new IOException("Archivieren fehlgeschlagen: " + original.getName());
         }
     }
 
-    // endregion
-
-    // region Download
-    private void performDownloadWithSetPermissions() {
-        if (hasPermissionsForAction(FileAction.DOWNLOAD)) {
-            performDownloadCore();
-            return;
-        }
-
-        if (shouldDisplayRationaleForAction(FileAction.DOWNLOAD)) {
-            new AlertDialog.Builder(mMainActivity)
-                    .setMessage("This app requires storage access to download and upload files.")
-                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            requestPermissionsForAction(FileAction.DOWNLOAD);
-                        }
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .create()
-                    .show();
-        } else {
-            requestPermissionsForAction(FileAction.DOWNLOAD);
-        }
-    }
-    private void performDownloadCore() {
-        // ein neuer Thread wird gestartet: dieser arbeitet unabhängig vom MainUIThread
-        new Thread(new DownloadRunnable(responseHandler)){
-            @Override
-            public synchronized void start() {
-                super.start();
-                responseHandler.post(dr);
-            }
-        }.start();
-    }
-    /* Runnable wird mit mit Handler (Looper)
-    aus dem MainUIThread versehen.
-    Diese technik ermöglicht die Kommunikation mit dem MainUIThread*/
-    class DownloadRunnable implements Runnable{
-         Handler uiHandler;
-
-        public DownloadRunnable(Handler uiHandler){
-            this.uiHandler=uiHandler;
-        }
-        public void run(){
-            try {
-                boolean status = false;
-//              alle verzeichnispaare werden durchlaufen
-                for(int j = 0; j < downloadPaths.size(); j++){
-//                  verbinden mit FTP Laufwerk
-                    if (ftpHelper.ftpConnect("eneko.zapto.org",uname,haslo,port)){
-//                      Pfad auf dem android-Gerät
-                        File androidPath = new File(downloadPaths.get(j).getAndroidTargetPath());
-
-//                      Liste der Dateien auf dem entsprechenden FTP-Pfad
-                        String[] fileList = null;
-                        Boolean b = ftpHelper.ftpChangeDirectory("/" + downloadPaths.get(j).getFTPPath());
-                        fileList = ftpHelper.ftpPrintFilesList(ftpHelper.ftpGetCurrentWorkingDirectory());
-
-//                      alle Dateien auf dem FTP-Laufwerk werden überprüft
-                        for (int i = 0; i< fileList.length; i++)
-
-                        {
-//                          Datei auf dem FTP-Laufwerk
-                            String loopfile = fileList[i];
-                            if (loopfile.startsWith("Directory")) continue;
-
-                            //falls die Datei nicht existiert dann wird sie heruntergeladen
-                            File checkFile = new File(androidPath, loopfile.replace("File :: ",""));
-                            if (!checkFile.exists() && loopfile.toString().startsWith("File :: "))
-                            {
-                                try {
-                                    if (!androidPath.exists()) {androidPath.mkdir();}
-                                    if (tryDownloadFile(loopfile.replace("File :: ",""), androidPath)){
-                                        Message msg = new Message();
-                                        msg.obj = loopfile.replace("File :: ","") + " wurde heruntergeladen";
-                                        /* Send result back to UI Thread Handler */
-                                        uiHandler.sendMessage(msg);
-                                    }
-                                } catch (IOException e) {
-                                    e.printStackTrace();
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception err) {
-                err.printStackTrace();
-            }
-        }
-        private boolean tryDownloadFile(String filename, File pAndroidTargetPath) throws IOException {
-            if (filename.contains("XXX_DONE_XXX")) {
-                File fi = new File(pAndroidTargetPath.getAbsolutePath() + "/" + filename.replace("XXX_DONE_XXX_",""));
-                if (fi.exists()) {
-                    archiveFile(pAndroidTargetPath.getAbsolutePath() + "/archive",fi);
-                }
-                return false;
-            }
-
-            if(ftpHelper.ftpDownload(filename, pAndroidTargetPath.getAbsolutePath())){
-                currentlyDownloadedFiles.add(filename);
-            }
-            return true;
-        }
-
-        private void archiveFile(String archivePath, File file) {
-            File folder = new File(archivePath);
-            if (!folder.exists()) {folder.mkdir();}
-            SimpleDateFormat zeitformat = new SimpleDateFormat("dd.MM.yyyy_HH");
-            String lastModifiedString = zeitformat.format(new Date(file.lastModified()));
-            file.renameTo(new File(archivePath,lastModifiedString + "_" + file.getName()));
-            file.delete();
-        }
+    private static void notify(Handler handler, String text) {
+        handler.obtainMessage(0, text).sendToTarget();
     }
 
-    // endregion
-
-    // region "Permissions"
-    private boolean hasPermissionsForAction(FTPManager.FileAction action) {
-        for (String permission : action.getPermissions()) {
-            int result = ContextCompat.checkSelfPermission(mMainActivity, permission);
-            if (result == PackageManager.PERMISSION_DENIED) {
-                return false;
-            }
-        }
-        return true;
-    }
-    private boolean shouldDisplayRationaleForAction(FTPManager.FileAction action) {
-        for (String permission : action.getPermissions()) {
-            if (!ActivityCompat.shouldShowRequestPermissionRationale(mMainActivity, permission)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    private enum FileAction {
-        DOWNLOAD(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-        UPLOAD(Manifest.permission.READ_EXTERNAL_STORAGE);
-
-        private static final FTPManager.FileAction[] values = values();
-
-        private final String [] permissions;
-
-        FileAction(String ... permissions) {
-            this.permissions = permissions;
-        }
-
-        public int getCode() {
-            return ordinal();
-        }
-
-        public String [] getPermissions() {
-            return permissions;
-        }
-
-        public static FTPManager.FileAction fromCode(int code) {
-            if (code < 0 || code >= values.length) {
-                throw new IllegalArgumentException("Invalid FileAction code: " + code);
-            }
-            return values[code];
-        }
-    }
-    private void requestPermissionsForAction(FTPManager.FileAction action) {
-        ActivityCompat.requestPermissions(
-                mMainActivity,
-                action.getPermissions(),
-                action.getCode()
-        );
-    }
-    // endregion
-
-    // region Helper
-
-    class PathPair
-    {
-        private String mFTPPath;
-        private String mAndroidTargetPath;
-
-        public PathPair(String pFTPPath, String pAndroidTargetPath){
-            this.mFTPPath = pFTPPath;
-            this.mAndroidTargetPath = pAndroidTargetPath;
-        }
-
-        public String getFTPPath() {
-            return mFTPPath;
-        }
-
-        public void setFTPPath(String FTPPath) {
-            mFTPPath = FTPPath;
-        }
-
-        public String getAndroidTargetPath() {
-            return mAndroidTargetPath;
-        }
-
-        public void setAndroidTargetPath(String androidTargetPath) {
-            mAndroidTargetPath = androidTargetPath;
-        }
-    }
-    // endregion
-    public void setFtpHost(String ftpHost) {
-        this.ftpHost = ftpHost;
-    }
-    public String getFtpHost() {
-        return this.ftpHost;
+    private boolean isPhotoPathPart(String part) {
+        return !part.trim().isEmpty() && !part.trim().equals(".") && !part.trim().equals("..")
+                && !part.matches("(?s).*[/:\\\\\\p{Cntrl}].*");
     }
 }
-
-
-
-
-
-

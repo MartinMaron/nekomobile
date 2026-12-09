@@ -6,7 +6,7 @@ import android.content.res.Configuration;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.Message;
 import android.support.design.widget.FloatingActionButton;
 import android.support.design.widget.NavigationView;
@@ -46,7 +46,6 @@ public class MainActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
 
     private static final String TAG = MainActivity.class.getName();
-    HandlerThread handlerThread = null;
     Handler requestHandler = null;
     private EditText etFtpip = null;
     public static final String FTP_FILE = "FTP_IP.txt";
@@ -100,11 +99,7 @@ public class MainActivity extends AppCompatActivity
         Button btCmdGetRoutes = findViewById(R.id.btCmdGetRoutes);
         btCmdGetRoutes.setOnClickListener(mainActivityOnClickListener);
 
-        /* Create HandlerThread to run Network or IO operations */
-        handlerThread = new HandlerThread("FTP_Operation");
-        handlerThread.start();
-        /* Create a Handler for HandlerThread to post Runnable object */
-        requestHandler = new Handler(handlerThread.getLooper()){
+        requestHandler = new Handler(Looper.getMainLooper()){
             @Override
             public void handleMessage(Message msg) {
                 //txtView.setText((String) msg.obj);
@@ -191,17 +186,22 @@ public class MainActivity extends AppCompatActivity
 
 
     public void WriteFtpData() {
-        // add-write text into file
+        FileHandler.getInstance().getFTPManager().setFtpHost(etFtpip.getText().toString());
         try {
             FileOutputStream fileout=openFileOutput(FTP_FILE, MODE_PRIVATE);
             OutputStreamWriter outputWriter=new OutputStreamWriter(fileout);
             outputWriter.write(etFtpip.getText().toString());
             outputWriter.close();
-            FileHandler.getInstance().getFTPManager().setFtpHost(etFtpip.getText().toString());
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        FileHandler.getInstance().getFTPManager().onPermissionResult(requestCode, requestHandler);
+    }
+
     public void ReadFtp() {
         //reading text from file
         try {
