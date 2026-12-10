@@ -20,6 +20,9 @@ public class FTPClientFunctions implements AutoCloseable {
         client.setConnectTimeout(TIMEOUT_MS);
         client.setDefaultTimeout(TIMEOUT_MS);
         client.setDataTimeout(TIMEOUT_MS);
+        // This server replies "550 " without a message when a photo folder is missing.
+        // Let changeDirectory handle that status and create the folder.
+        client.setStrictReplyParsing(false);
         client.connect(host, port);
         requireSuccess(FTPReply.isPositiveCompletion(client.getReplyCode()), "Verbindung");
         requireSuccess(client.login(username, password), "Anmeldung");
