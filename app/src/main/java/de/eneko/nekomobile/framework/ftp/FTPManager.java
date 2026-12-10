@@ -96,7 +96,7 @@ public class FTPManager {
                 if (!download && !local.exists()) continue;
                 String remote = "/" + path[0];
                 ftp.changeDirectory(remote);
-                count += download ? downloadDirectory(ftp, local) : uploadDirectory(ftp, local, remote);
+                count += download ? downloadDirectory(ftp, local, handler) : uploadDirectory(ftp, local, remote, handler);
             }
             notify(handler, count + (download ? " Datei(en) heruntergeladen" : " Datei(en) hochgeladen"));
         } catch (IOException | RuntimeException e) {
@@ -105,7 +105,7 @@ public class FTPManager {
         }
     }
 
-    private int uploadDirectory(FTPClientFunctions ftp, File directory, String remote) throws IOException {
+    private int uploadDirectory(FTPClientFunctions ftp, File directory, String remote, Handler handler) throws IOException {
         File[] localFiles = directory.listFiles();
         if (localFiles == null) throw new IOException("Ordner nicht lesbar: " + directory);
         int count = 0;
@@ -140,7 +140,9 @@ public class FTPManager {
                 }
             }
             if (matches == 0 || (matches == 1 && !targetName.contains("XXX_DONE_XXX_"))) {
-                ftp.upload(file, photo ? name : targetName);
+                String remoteName = photo ? name : targetName;
+                ftp.upload(file, remoteName);
+                notify(handler, "Hochgeladen: " + remoteName);
                 count++;
                 if (photo && !file.delete()) throw new IOException("Hochgeladen, lokal nicht gelöscht: " + name);
             }
@@ -149,7 +151,7 @@ public class FTPManager {
         return count;
     }
 
-    private int downloadDirectory(FTPClientFunctions ftp, File directory) throws IOException {
+    private int downloadDirectory(FTPClientFunctions ftp, File directory, Handler handler) throws IOException {
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Ordner fehlt: " + directory);
         int count = 0;
         for (FTPFile entry : ftp.listFiles()) {
@@ -160,6 +162,7 @@ public class FTPManager {
                 if (original.isFile()) archiveFile(directory, original);
             } else if (!new File(directory, name).exists()) {
                 ftp.download(name, directory);
+                notify(handler, "Heruntergeladen: " + name);
                 count++;
             }
         }
