@@ -246,6 +246,18 @@ public class MainActivity extends AppCompatActivity
         return true;
     }
 
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        MenuItem credentials = menu.findItem(R.id.action_credentials);
+        try {
+            credentials.setTitle(CredentialStore.read(this).complete()
+                    ? "Zugangsdaten" : "Zugangsdaten (unvollständig)");
+        } catch (IOException ex) {
+            credentials.setTitle("Zugangsdaten (nicht lesbar)");
+        }
+        return super.onPrepareOptionsMenu(menu);
+    }
+
     private static final int REQUEST_UPLOAD_DOCUMENT = 4103;
 
     private void selectUploadFile() {
@@ -400,7 +412,8 @@ public class MainActivity extends AppCompatActivity
             showFtpTest();
             return true;
         }
-        if (id == R.id.action_settings) {
+        if (id == R.id.action_credentials) {
+            CredentialDialog.show(this);
             return true;
         }
 

@@ -8,6 +8,7 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 
+import de.eneko.nekomobile.CredentialStore;
 import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.MainActivity;
 
@@ -21,8 +22,6 @@ public class FTPManager {
     public static final String SONTEX_PATH = GlobalConst.NEKOMOBILE_USER + "/sontex";
     public static final String BILDER_PATH = GlobalConst.NEKOMOBILE_USER + "/bilder";
 
-    private String uname = "nekoadmin";
-    private String haslo = "neko2008";
     private int port = 21;
     private final MainActivity activity;
     private Runnable pendingTransfer;
@@ -39,13 +38,15 @@ public class FTPManager {
     }
 
     public void uploadTestFile(String name, String subdirectory, File source) throws IOException {
+        CredentialStore credentials = CredentialStore.ftp(activity);
         new FtpFileUploader().upload(DEFAULT_HOST,
-                port, uname, haslo, "/" + NEKOMOBILE_PATH + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
+                port, credentials.user, credentials.password, "/" + NEKOMOBILE_PATH + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
     }
 
     public File downloadTestFile(String name, File directory) throws IOException {
+        CredentialStore credentials = CredentialStore.ftp(activity);
         return new FtpFileDownloader().download(DEFAULT_HOST,
-                port, uname, haslo, "/" + NEKOMOBILE_PATH, name, directory);
+                port, credentials.user, credentials.password, "/" + NEKOMOBILE_PATH, name, directory);
     }
 
     public void download(Handler handler) {
@@ -92,7 +93,14 @@ public class FTPManager {
     private void sync(Action action, String host, Handler handler) {
         String operation = action == Action.DOWNLOAD ? "Download" : action == Action.PHOTOS ? "Bild-Upload" : "Datei-Upload";
         handler.obtainMessage(STATUS_ONLY, operation + " gestartet").sendToTarget();
-        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, port, uname, haslo,
+        CredentialStore credentials;
+        try {
+            credentials = CredentialStore.ftp(activity);
+        } catch (IOException ex) {
+            handler.obtainMessage(FINISHED, ex.getMessage()).sendToTarget();
+            return;
+        }
+        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, port, credentials.user, credentials.password,
                 phase -> handler.obtainMessage(STATUS_ONLY, operation + " · " + phase).sendToTarget()),
                 message -> handler.obtainMessage(0, message).sendToTarget(),
                 message -> handler.obtainMessage(STATUS_ONLY, message).sendToTarget());
