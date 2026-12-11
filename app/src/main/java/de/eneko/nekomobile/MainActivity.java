@@ -63,6 +63,7 @@ public class MainActivity extends AppCompatActivity
     private static final String TAG = MainActivity.class.getName();
     HandlerThread handlerThread = null;
     Handler requestHandler = null;
+    private Handler ftpStatus;
     private EditText etFtpip = null;
     public static final String FTP_FILE = "FTP_IP.txt";
 
@@ -119,7 +120,8 @@ public class MainActivity extends AppCompatActivity
         handlerThread = new HandlerThread("FTP_Operation");
         handlerThread.start();
         /* Create a Handler for HandlerThread to post Runnable object */
-        requestHandler = new Handler(handlerThread.getLooper()){
+        requestHandler = new Handler(handlerThread.getLooper());
+        ftpStatus = new Handler(getMainLooper()){
             @Override
             public void handleMessage(Message msg) {
                 //txtView.setText((String) msg.obj);
@@ -136,7 +138,7 @@ public class MainActivity extends AppCompatActivity
             public void onClick(View view) {
 
                 WriteFtpData();
-                FileHandler.getInstance().getFTPManager().download(requestHandler);
+                FileHandler.getInstance().getFTPManager().download(ftpStatus);
             }
         });
 
@@ -146,7 +148,7 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void onClick(View view) {
                 WriteFtpData();
-                FileHandler.getInstance().getFTPManager().upload(requestHandler);
+                FileHandler.getInstance().getFTPManager().upload(ftpStatus);
             }
 
         });
@@ -156,7 +158,7 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void onClick(View view) {
                 WriteFtpData();
-                FileHandler.getInstance().getFTPManager().uploadFiles(requestHandler);
+                FileHandler.getInstance().getFTPManager().uploadFiles(ftpStatus);
             }
 
         });
@@ -206,13 +208,12 @@ public class MainActivity extends AppCompatActivity
 
 
     public void WriteFtpData() {
-        // add-write text into file
+        FileHandler.getInstance().getFTPManager().setFtpHost(etFtpip.getText().toString());
         try {
             FileOutputStream fileout=openFileOutput(FTP_FILE, MODE_PRIVATE);
             OutputStreamWriter outputWriter=new OutputStreamWriter(fileout);
             outputWriter.write(etFtpip.getText().toString());
             outputWriter.close();
-            FileHandler.getInstance().getFTPManager().setFtpHost(etFtpip.getText().toString());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -240,6 +241,12 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+
+    @Override
+    protected void onDestroy() {
+        handlerThread.quitSafely();
+        super.onDestroy();
+    }
 
     @Override
     protected void onResume() {
@@ -345,6 +352,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        FileHandler.getInstance().getFTPManager().onPermissionResult(requestCode);
         if (requestCode == REQUEST_PUBLIC_DOWNLOAD) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 showFtpTest();

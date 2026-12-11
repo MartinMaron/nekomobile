@@ -2,6 +2,7 @@ package de.eneko.nekomobile.framework.ftp;
 
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPReply;
 
 import java.io.IOException;
@@ -15,6 +16,19 @@ final class FtpTransferSession {
 
     enum DirectoryMode { EXISTING, CREATE_IF_MISSING }
 
+    private final String host;
+    private final int port;
+    private final String user;
+    private final String password;
+    private boolean passive = true;
+
+    FtpTransferSession(String host, int port, String user, String password) {
+        this.host = host;
+        this.port = port;
+        this.user = user;
+        this.password = password;
+    }
+
     interface Operation<T> {
         T run(FTPClient client) throws IOException;
     }
@@ -25,11 +39,16 @@ final class FtpTransferSession {
                 || filename.matches("(?s).*[\\\\/\\p{Cntrl}].*")) {
             throw new IOException("Bitte nur den Dateinamen ohne Pfad eingeben.");
         }
+        return new FtpTransferSession(host, port, user, password).inDirectory(directory, mode, operation);
+    }
+
+    <T> T inDirectory(String directory, DirectoryMode mode, Operation<T> operation) throws IOException {
         try {
-            return run(host, port, user, password, directory, true, mode, operation);
+            return run(host, port, user, password, directory, passive, mode, operation);
         } catch (PassiveDataException passiveFailure) {
             try {
-                return run(host, port, user, password, directory, false, mode, operation);
+                passive = false;
+                return run(host, port, user, password, directory, passive, mode, operation);
             } catch (IOException activeFailure) {
                 activeFailure.addSuppressed(passiveFailure);
                 throw activeFailure;
@@ -95,6 +114,12 @@ final class FtpTransferSession {
         PassiveDataException(String message, IOException cause) {
             super(message, cause);
         }
+    }
+
+    static FTPFile[] listFiles(FTPClient client) throws IOException {
+        FTPFile[] entries = client.listFiles();
+        check(client, FTPReply.isPositiveCompletion(client.getReplyCode()));
+        return entries;
     }
 
     static void check(FTPClient client, boolean ok) throws IOException {

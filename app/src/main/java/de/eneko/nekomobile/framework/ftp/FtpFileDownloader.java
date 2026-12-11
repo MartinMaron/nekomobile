@@ -2,7 +2,6 @@ package de.eneko.nekomobile.framework.ftp;
 
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
-import org.apache.commons.net.ftp.FTPReply;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -18,20 +17,19 @@ public final class FtpFileDownloader {
     }
 
     private File download(FTPClient client, String filename, File destination) throws IOException {
-        File temporary = null;
-        String step = "Dateiliste";
-        try {
-            FTPFile[] entries = client.listFiles();
-            FtpTransferSession.check(client, FTPReply.isPositiveCompletion(client.getReplyCode()));
-            FTPFile selected = null;
-            for (FTPFile entry : entries) {
-                if (entry.isFile() && filename.equals(entry.getName())) {
-                    selected = entry;
-                    break;
-                }
+        for (FTPFile entry : FtpTransferSession.listFiles(client)) {
+            if (entry.isFile() && filename.equals(entry.getName())) {
+                return downloadEntry(client, entry, destination, true);
             }
-            if (selected == null) throw new IOException("Datei fehlt: " + filename);
-            step = "Lokaler Testordner";
+        }
+        throw new IOException("Datei fehlt: " + filename);
+    }
+
+    static File downloadEntry(FTPClient client, FTPFile selected, File destination, boolean replace) throws IOException {
+        String filename = selected.getName();
+        File temporary = null;
+        String step = "Lokaler Zielordner";
+        try {
             Files.createDirectories(destination.toPath());
             temporary = File.createTempFile("download-", ".part", destination);
             step = "Übertragung von " + filename;
@@ -43,8 +41,12 @@ public final class FtpFileDownloader {
             }
             step = "Lokales Speichern";
             File result = new File(destination, filename);
-            Files.move(temporary.toPath(), result.toPath(), StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING);
+            if (replace) {
+                Files.move(temporary.toPath(), result.toPath(), StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.move(temporary.toPath(), result.toPath());
+            }
             return result;
         } catch (IOException ex) {
             throw new FtpTransferSession.DownloadException(step, ex);
