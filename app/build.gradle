@@ -1,7 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdk 31
+    buildFeatures {
+        buildConfig = true
+    }
+    compileSdk 33
     defaultConfig {
         applicationId "de.eneko.nekomobile"
         minSdkVersion 26

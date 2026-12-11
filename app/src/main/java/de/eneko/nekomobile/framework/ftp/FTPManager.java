@@ -54,6 +54,16 @@ public class FTPManager {
 
    }
 
+    public void uploadTestFile(String host, String name, String subdirectory, File source) throws IOException {
+        new FtpFileUploader().upload(host.trim().isEmpty() ? "eneko.zapto.org" : host.trim(),
+                port, uname, haslo, "/" + NEKOMOBILE_PATH + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
+    }
+
+    public File downloadTestFile(String host, String name, File directory) throws IOException {
+        return new FtpFileDownloader().download(host.trim().isEmpty() ? "eneko.zapto.org" : host.trim(),
+                port, uname, haslo, "/" + NEKOMOBILE_PATH, name, directory);
+    }
+
     public void download(Handler pResponseHandler) {
         downloadPaths = new ArrayList<PathPair>();
         downloadPaths.add(new PathPair(NEKOMOBILE_PATH,GlobalConst.PATH_NEKOMOBILE));
@@ -104,93 +114,64 @@ public class FTPManager {
         }
     }
     private void performUploadCore() {
-        // ein neuer Thread wird gestartet: dieser arbeitet unabhängig vom MainUIThread
-        new Thread(new UploadRunnable(responseHandler)){
-            @Override
-            public synchronized void start() {
-                super.start();
-                responseHandler.post(dr);
-            }
-        }.start();
-    }
-    /* Runnable wird mit mit Handler (Looper)
-    aus dem MainUIThread versehen.
-    Diese technik ermöglicht die Kommunikation mit dem MainUIThread*/
-    class UploadRunnable implements Runnable{
-        Handler uiHandler;
-
-        public UploadRunnable(Handler uiHandler){
-            this.uiHandler=uiHandler;
-        }
-        public void run(){
+        List<PathPair> paths = new ArrayList<>(downloadPaths);
+        Handler handler = responseHandler;
+        new Thread(() -> {
             try {
-                boolean status = false;
-                for(int j = 0; j < downloadPaths.size(); j++){
-                    if (ftpHelper.ftpConnect("eneko.zapto.org",uname,haslo,port)){
-                        File dir = new File(downloadPaths.get(j).getAndroidTargetPath());
-                        if (dir!=null && dir.listFiles() != null && dir.listFiles().length > 0){
-                            String[] fileList = null;
-                            for(File androidfile: Arrays.stream(dir.listFiles()).filter(r -> r.isFile()).collect(Collectors.toList()))
-                            {
-                                String ppp = downloadPaths.get(j).getFTPPath();
-
-                                ftpHelper.ftpChangeDirectory("/" + downloadPaths.get(j).getFTPPath());
-                                String ftpFileName = androidfile.getName();
-                                if (androidfile.getName().endsWith(".neko.jpg")) {
-                                    String[] dropBoxPathCore = androidfile.getName().split("#");
-                                    String[] ftpFolderPath = dropBoxPathCore[0].split("@");
-                                    for (int i = 0; i < ftpFolderPath.length; i++){
-                                        ftpHelper.ftpChangeDirectory(ftpFolderPath[i]);
-                                    }
-                                    ftpFileName = dropBoxPathCore[1].replace("#","");
-                                }else{
-                                    ftpFileName = androidfile.getName();
-                                }
-
-                                String ggg = ftpHelper.ftpGetCurrentWorkingDirectory();
-
-                                FTPFile[] ftpFiles = ftpHelper.mFTPClient.listFiles(ftpHelper.ftpGetCurrentWorkingDirectory());
-                                // die Dateien mit gleichen Namen werden synchronisiert
-                                // neue Dateien werden zu dropBox gesendet
-                                if (androidfile.isFile() && androidfile.exists()) {
-
-                                    // suchen der entsprechenden Datei im Ordner
-                                    List<FTPFile> l = Arrays.stream(ftpFiles).filter(r -> r.isFile() && r.getName().contains(androidfile.getName())).collect(Collectors.toList());
-                                    //wenn die Datei vorhanden ist wird geprüft ob die Datei bereits in neko eingelesen wurde
-                                    //ansonsten wird neue Datei erzeugt
-                                    //Mehr als eine Datei dürfte es nicht geben
-
-                                    if (l.size()==1) {
-                                        if (! l.get(0).getName().contains("XXX_DONE_XXX_")){
-                                            Message msg = new Message();
-                                            msg.obj = l.get(0).getName().replace("File :: ","") + " wird hochgeladen";
-                                            /* Send result back to UI Thread Handler */
-                                            uiHandler.sendMessage(msg);
-                                            tryUploadFile(androidfile,l.get(0).getName());
-                                        }
-                                    }else if (l.size()==0) {
-                                        Message msg = new Message();
-                                        msg.obj = ftpFileName.replace("File :: ","") + " wird hochgeladen";
-                                        /* Send result back to UI Thread Handler */
-                                        uiHandler.sendMessage(msg);
-                                        tryUploadFile(androidfile,ftpFileName);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception err) {
-                err.printStackTrace();
+                for (PathPair path : paths) uploadDirectory(path, handler);
+            } catch (IOException ex) {
+                handler.obtainMessage(0, ex.getMessage()).sendToTarget();
             }
-        }
+        }, "FTP-Upload").start();
+    }
 
-        private void tryUploadFile(File pAndroidTargetPath, String filename) throws IOException {
-            if(ftpHelper.ftpUpload(pAndroidTargetPath.getAbsolutePath(),filename)){
-               if (pAndroidTargetPath.getName().contains("neko.jpg")){
-                    //nekointerne bilder werden nach übertragung gelöscht '
-                   pAndroidTargetPath.delete();
-               }
+    private void uploadDirectory(PathPair path, Handler handler) throws IOException {
+        File[] files = new File(path.getAndroidTargetPath()).listFiles(File::isFile);
+        if (files == null || files.length == 0) return;
+
+        FTPClientFunctions connection = new FTPClientFunctions();
+        try {
+            if (!connection.ftpConnect("eneko.zapto.org", uname, haslo, port)) {
+                throw new IOException("FTP-Anmeldung fehlgeschlagen.");
+            }
+            connection.mFTPClient.setStrictReplyParsing(false);
+            for (File file : files) {
+                String remoteName = file.getName();
+                String directory = "/" + path.getFTPPath();
+                boolean photo = remoteName.endsWith(".neko.jpg");
+                if (photo) {
+                    String[] photoParts = remoteName.split("#", -1);
+                    if (photoParts.length != 2) throw new IOException("Ungültiger Fotodateiname: " + remoteName);
+                    directory = "/" + BILDER_PATH;
+                    for (String part : photoParts[0].split("@", -1)) {
+                        FtpUploadDirectory.validatePart(part);
+                        directory += "/" + part;
+                    }
+                    remoteName = photoParts[1];
+                }
+                FtpUploadDirectory.validatePart(remoteName);
+                FtpUploadDirectory.enter(connection.mFTPClient, directory);
+                FTPFile[] entries = connection.mFTPClient.listFiles();
+                FtpTransferSession.check(connection.mFTPClient,
+                        org.apache.commons.net.ftp.FTPReply.isPositiveCompletion(connection.mFTPClient.getReplyCode()));
+                List<FTPFile> matches = Arrays.stream(entries)
+                        .filter(entry -> entry.isFile() && entry.getName().contains(file.getName()))
+                        .collect(Collectors.toList());
+                if (matches.size() > 1) continue;
+                if (matches.size() == 1) {
+                    remoteName = matches.get(0).getName();
+                    if (remoteName.contains("XXX_DONE_XXX_")) continue;
+                    FtpUploadDirectory.validatePart(remoteName);
+                }
+                if (!connection.ftpUpload(file.getAbsolutePath(), remoteName)) {
+                    throw new IOException("Upload fehlgeschlagen: " + directory + "/" + remoteName);
+                }
+                handler.obtainMessage(0, remoteName + " wurde hochgeladen").sendToTarget();
+                if (photo && !file.delete()) throw new IOException("Foto hochgeladen, lokal nicht gelöscht: " + file.getName());
+            }
+        } finally {
+            if (connection.mFTPClient != null && connection.mFTPClient.isConnected()) {
+                connection.mFTPClient.disconnect();
             }
         }
     }

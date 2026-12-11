@@ -1,0 +1,5 @@
+<resources>
+    <style name="FtpTestDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#90CAF9</item>
+    </style>
+</resources>

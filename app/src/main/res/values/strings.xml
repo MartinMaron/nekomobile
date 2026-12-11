@@ -54,4 +54,17 @@
     <string name="dateien_herunterladen">Dateien herunterladen</string>
     <string name="dateien_uload">Dateien absenden</string>
     <string name="bilder_upload">Bilder Hochladen</string>
+    <string name="ftp_test_title">FTP-Download testen</string>
+    <string name="ftp_test_prompt">Dateiname in /%1$s. Der Download wird im öffentlichen Ordner Downloads gespeichert.</string>
+    <string name="ftp_test_storage_permission">Zum Speichern in Downloads wird die Speicherfreigabe benötigt.</string>
+    <string name="ftp_test_start">Herunterladen</string>
+    <string name="ftp_test_running">Lade %1$s …</string>
+    <string name="ftp_test_result">Gespeichert in Downloads: %1$s (%2$d Bytes).</string>
+    <string name="ftp_upload_test_title">FTP-Upload testen</string>
+    <string name="ftp_upload_folder_hint">Unterordner (optional), z. B. Objekt/Gerät</string>
+    <string name="ftp_upload_confirm">Datei: %1$s\nZielordner: /%2$s\nFehlende Unterordner werden angelegt. Eine gleichnamige Datei kann ersetzt werden.</string>
+    <string name="ftp_upload_start">Hochladen</string>
+    <string name="ftp_upload_running">Lade %1$s hoch …</string>
+    <string name="ftp_upload_result">Hochgeladen: /%1$s/%2$s (%3$d Bytes).</string>
+    <string name="ftp_upload_unreadable">Die ausgewählte Datei konnte nicht gelesen werden.</string>
 </resources>

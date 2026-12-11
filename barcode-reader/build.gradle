@@ -1,6 +1,9 @@
 apply plugin: 'com.android.library'
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdkVersion 33
 
 
@@ -16,7 +19,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     namespace 'com.notbytes.barcode_reader'

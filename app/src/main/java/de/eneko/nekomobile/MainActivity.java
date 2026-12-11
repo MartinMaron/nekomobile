@@ -2,6 +2,11 @@ package de.eneko.nekomobile;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.content.res.Configuration;
 import android.graphics.Point;
 import android.os.Bundle;
@@ -23,6 +28,16 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
+import java.io.File;
+import java.io.InputStream;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.Files;
+import de.eneko.nekomobile.framework.ftp.PublicDownloads;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -248,6 +263,145 @@ public class MainActivity extends AppCompatActivity
         return true;
     }
 
+    private static final int REQUEST_UPLOAD_DOCUMENT = 4103;
+
+    private void selectUploadFile() {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        picker.addCategory(Intent.CATEGORY_OPENABLE);
+        picker.setType("*/*");
+        picker.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                DocumentsContract.buildRootUri("com.android.providers.downloads.documents", "downloads"));
+        startActivityForResult(picker, REQUEST_UPLOAD_DOCUMENT);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_UPLOAD_DOCUMENT || resultCode != RESULT_OK || data == null
+                || data.getData() == null) return;
+        Uri uri = data.getData();
+        requestHandler.post(() -> {
+            try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME},
+                    null, null, null)) {
+                if (cursor == null || !cursor.moveToFirst() || cursor.isNull(0)) {
+                    throw new IOException(getString(R.string.ftp_upload_unreadable));
+                }
+                String name = cursor.getString(0);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.FtpTestDialog);
+                    EditText folder = new EditText(builder.getContext());
+                    folder.setSingleLine(true);
+                    folder.setHint(R.string.ftp_upload_folder_hint);
+                    builder.setView(folder)
+                            .setTitle(R.string.ftp_upload_test_title)
+                            .setMessage(getString(R.string.ftp_upload_confirm, name, FTPManager.NEKOMOBILE_PATH))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.ftp_upload_start, (dialog, which) -> uploadFile(uri, name, folder.getText().toString()))
+                            .show();
+                });
+            } catch (IOException | RuntimeException ex) {
+                showUploadResult(ex.getMessage());
+            }
+        });
+    }
+
+    private void uploadFile(Uri uri, String name, String folder) {
+        String host = etFtpip.getText().toString();
+        FTPManager ftp = FileHandler.getInstance().getFTPManager();
+        Toast.makeText(this, getString(R.string.ftp_upload_running, name), Toast.LENGTH_SHORT).show();
+        requestHandler.post(() -> {
+            try {
+                File source = File.createTempFile("ftp-upload-", ".tmp", getCacheDir());
+                try {
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new IOException(getString(R.string.ftp_upload_unreadable));
+                        Files.copy(in, source.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    ftp.uploadTestFile(host, name, folder, source);
+                    String target = FTPManager.NEKOMOBILE_PATH + (folder.isEmpty() ? "" : "/" + folder);
+                    showUploadResult(getString(R.string.ftp_upload_result, target,
+                            name, source.length()));
+                } finally {
+                    source.delete();
+                }
+            } catch (IOException | SecurityException ex) {
+                showUploadResult(ex.getMessage());
+            }
+        });
+    }
+
+    private void showUploadResult(String message) {
+        runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                new AlertDialog.Builder(this, R.style.FtpTestDialog).setTitle(R.string.ftp_upload_test_title)
+                        .setMessage(message).setPositiveButton(android.R.string.ok, null).show();
+            }
+        });
+    }
+
+    private static final int REQUEST_PUBLIC_DOWNLOAD = 4102;
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PUBLIC_DOWNLOAD) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                showFtpTest();
+            } else {
+                Toast.makeText(this, R.string.ftp_test_storage_permission, Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void showFtpTest() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQUEST_PUBLIC_DOWNLOAD);
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.FtpTestDialog);
+        EditText filename = new EditText(builder.getContext());
+        filename.setSingleLine(true);
+        builder
+                .setTitle(R.string.ftp_test_title)
+                .setMessage(getString(R.string.ftp_test_prompt, FTPManager.NEKOMOBILE_PATH))
+                .setView(filename)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.ftp_test_start, (dialog, which) -> {
+                    String name = filename.getText().toString();
+                    String host = etFtpip.getText().toString();
+                    FTPManager ftp = FileHandler.getInstance().getFTPManager();
+                    Toast.makeText(this, getString(R.string.ftp_test_running, name), Toast.LENGTH_SHORT).show();
+                    requestHandler.post(() -> {
+                        String result;
+                        try {
+                            File staging = Files.createTempDirectory(getCacheDir().toPath(), "ftp-test-").toFile();
+                            try {
+                                File file = ftp.downloadTestFile(host, name, staging);
+                                try {
+                                    String savedName = PublicDownloads.save(this, file);
+                                    result = getString(R.string.ftp_test_result, savedName, file.length());
+                                } finally {
+                                    file.delete();
+                                }
+                            } finally {
+                                staging.delete();
+                            }
+                        } catch (IOException | SecurityException ex) {
+                            result = ex.getMessage();
+                        }
+                        String message = result;
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                new AlertDialog.Builder(this, R.style.FtpTestDialog).setTitle(R.string.ftp_test_title)
+                                        .setMessage(message).setPositiveButton(android.R.string.ok, null).show();
+                            }
+                        });
+                    });
+                }).show();
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle action bar item clicks here. The action bar will
@@ -256,6 +410,14 @@ public class MainActivity extends AppCompatActivity
         int id = item.getItemId();
 
         //noinspection SimplifiableIfStatement
+        if (id == R.id.action_ftp_upload_test) {
+            selectUploadFile();
+            return true;
+        }
+        if (id == R.id.action_ftp_test) {
+            showFtpTest();
+            return true;
+        }
         if (id == R.id.action_settings) {
             return true;
         }
