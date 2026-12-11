@@ -12,6 +12,7 @@ import de.eneko.nekomobile.beans.Route;
 import android.view.LayoutInflater;
 
 import java.util.ArrayList;
+import java.time.ZoneId;
 
 /**
  * Der  ListViewActivityAdapter greift auf
@@ -65,6 +66,10 @@ public class FileListViewAdapter extends ArrayAdapter<Route>
 
         RouteViewHolder viewHolder = new RouteViewHolder(rowView, obj.getBaseModel());
         viewHolder.updateView();
+        ZoneId zone = ZoneId.systemDefault();
+        boolean startsDay = index == 0 || !obj.getDatum().toInstant().atZone(zone).toLocalDate().equals(
+                getItem(index - 1).getDatum().toInstant().atZone(zone).toLocalDate());
+        viewHolder.getTxtvDatum().setVisibility(startsDay ? View.VISIBLE : View.GONE);
         rowView.setTag(viewHolder);
 
         //Rueckgabe der genierten View

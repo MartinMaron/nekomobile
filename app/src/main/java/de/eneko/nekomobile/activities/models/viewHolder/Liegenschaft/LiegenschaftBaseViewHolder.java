@@ -25,7 +25,6 @@ public class LiegenschaftBaseViewHolder extends BaseViewHolder {
 
 
 
-    private ImageView ivListItemButtonRight = null;
 
 
     public LiegenschaftBaseViewHolder(View pView, Basemodel pModel) {
@@ -96,13 +95,6 @@ public class LiegenschaftBaseViewHolder extends BaseViewHolder {
         this.etNotizMitarbeiter = etNotizMitarbeiter;
     }
 
-    public ImageView getIvListItemButtonRight() {
-        return ivListItemButtonRight;
-    }
-
-    public void setIvListItemButtonRight(ImageView ivListItemButtonRight) {
-        this.ivListItemButtonRight = ivListItemButtonRight;
-    }
 
 // endregion properties
 }

@@ -1,18 +1,14 @@
 package de.eneko.nekomobile.activities.models.viewHolder.Liegenschaft;
 
 
-import android.content.Intent;
-import android.net.Uri;
 import android.support.v4.content.ContextCompat;
 import android.view.View;
 
-import java.util.Locale;
 
 import de.eneko.nekomobile.R;
 import de.eneko.nekomobile.activities.models.Basemodel;
 import de.eneko.nekomobile.activities.models.LiegenschaftModel;
 import de.eneko.nekomobile.activities.models.viewHolder.TodoRowItemViewHolder;
-import de.eneko.nekomobile.beans.Liegenschaft;
 
 public class LiegenschaftRowViewHolder extends LiegenschaftBaseViewHolder {
 
@@ -32,7 +28,6 @@ public class LiegenschaftRowViewHolder extends LiegenschaftBaseViewHolder {
         setTxtvLiegenschaft(mView.findViewById(R.id.tvDisplay));
         setTxtvTermin(mView.findViewById(R.id.tvLastPlace_1));
         setTxtvBemerkungen(mView.findViewById(R.id.txtvBemerkung));
-        setIvListItemButtonRight(mView.findViewById(R.id.ivListItemButtonRight));
         View svToDoRow = (View) mView.findViewById(R.id.todorow);
 
         setTodoRow(new TodoRowItemViewHolder(svToDoRow,getBasemodel()));
@@ -45,11 +40,9 @@ public class LiegenschaftRowViewHolder extends LiegenschaftBaseViewHolder {
         //Befuellen der einzelen Widgets
         getTxtvLiegenschaft().setText(getBasemodel().getAdresseDisplay());
         getTxtvTermin().setText(getBasemodel().getTerminDisplay());
-        if (!getBasemodel().getBemerkung().equals("")){
-            getTxtvBemerkungen().setText(getBasemodel().getBemerkung());
-        }else {
-            getTxtvBemerkungen().setVisibility(View.GONE);
-        }
+        getTxtvTermin().setVisibility(android.text.TextUtils.isEmpty(getTxtvTermin().getText()) ? View.GONE : View.VISIBLE);
+        getTxtvBemerkungen().setText(getBasemodel().getBemerkung());
+        getTxtvBemerkungen().setVisibility(android.text.TextUtils.isEmpty(getTxtvBemerkungen().getText()) ? View.GONE : View.VISIBLE);
 
 
         if (getBasemodel().isCompleted("RWM") && getBasemodel().isCompleted("GER")){
@@ -59,9 +52,10 @@ public class LiegenschaftRowViewHolder extends LiegenschaftBaseViewHolder {
             getTodoRow().getIvRwmWartung().setVisibility(View.GONE);
             getTodoRow().getIvFunkCheck().setVisibility(View.GONE);
 
-            getTxtvLiegenschaft().setTextColor(ContextCompat.getColor(mView.getContext(), R.color.dark_green));
+            getTxtvLiegenschaft().setTextColor(ContextCompat.getColor(mView.getContext(), R.color.property_complete));
 
         } else {
+            getTxtvLiegenschaft().setTextColor(ContextCompat.getColor(mView.getContext(), R.color.home_text));
             // sichtbarkei der Icons
             getTodoRow().getIvAblesung().setVisibility(getBasemodel().hasAblesung() ? View.VISIBLE : View.GONE);
             getTodoRow().getIvMontage().setVisibility(getBasemodel().hasMontage() ? View.VISIBLE : View.GONE);
@@ -79,24 +73,6 @@ public class LiegenschaftRowViewHolder extends LiegenschaftBaseViewHolder {
 //                getTodoRow().getIvRwmWartung().setImageResource(R.drawable.icon_smoke_detector_b);
 //            }
 //       }
-
-
-        getIvListItemButtonRight().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                Liegenschaft lieg =  (Liegenschaft) getBasemodel().getBean();
-                String uri = String.format(Locale.GERMANY, "google.navigation:q=" + lieg.getAdresseOneLine());
-                Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
-                mapIntent.setPackage("com.google.android.apps.maps");
-                if (mapIntent.resolveActivity(mView.getContext().getPackageManager()) != null) {
-                    mView.getContext().startActivity(mapIntent);
-                }
-}
-        });
-
-
-
 
 
     }

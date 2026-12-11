@@ -91,15 +91,18 @@
             android:screenOrientation="portrait"
             />
         <activity android:name=".activities.list.FileListActivity"
+            android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="portrait"
             />
         <activity android:name=".activities.list.LiegenschaftListActivity"
+            android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="portrait"
             />
         <activity android:name=".activities.detail.Liegenschaft.LiegenschaftActivity"
             android:screenOrientation="portrait"
             />
         <activity android:name=".activities.list.NutzerListActivity"
+            android:theme="@style/AppTheme.NoActionBar"
             android:screenOrientation="portrait"
             />
         <activity android:name=".activities.detail.Nutzer.NutzerActivity"

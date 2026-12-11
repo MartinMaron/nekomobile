@@ -3,70 +3,59 @@ package de.eneko.nekomobile.activities.list;
 import android.app.ListActivity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.support.v7.widget.Toolbar;
+import de.eneko.nekomobile.R;
 import android.view.View;
-import android.widget.AdapterView;
+import android.widget.TextView;
 import android.widget.ListView;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Comparator;
-import java.util.Date;
-import java.util.stream.Collectors;
 
-import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.MainActivity;
 import de.eneko.nekomobile.activities.adapter.FileListViewAdapter;
 import de.eneko.nekomobile.beans.Route;
 import de.eneko.nekomobile.controllers.CurrentObjectNavigation;
 import de.eneko.nekomobile.controllers.FileHandler;
 
-public class FileListActivity extends ListActivity implements AdapterView.OnItemClickListener {
+public class FileListActivity extends ListActivity {
 
     private FileListViewAdapter mAdapter = null;
-
-    @Override
-    public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-        CurrentObjectNavigation.getInstance().setRoute(mAdapter.getItem(i));
-        Intent intent = new Intent(view.getContext(), LiegenschaftListActivity.class);
-        view.getContext().startActivity(intent);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        FileHandler.getInstance().preLoadAllRoutes(this);
-        try {
-            ArrayList<Route> datasoure = new ArrayList<Route>();
-            datasoure.addAll(
-                    FileHandler.getInstance().getAllRoutes().stream()
-                            .filter(r -> r.getDatum().compareTo(addDays(new Date(), GlobalConst.DAYS_TO_ARCHIVE)) > 0)
-                            .sorted(Comparator.comparing(Route::getDatum))
-                            .collect(Collectors.toList()));
+        setContentView(R.layout.activity_tour_list);
+        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        Toolbar toolbar = findViewById(R.id.tourToolbar);
+        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        FileHandler handler = FileHandler.getInstance();
+        ArrayList<String> errors = handler.preLoadAllRoutes();
+        ArrayList<Route> routes = new ArrayList<>(handler.getAllRoutes());
+        routes.sort(Comparator.comparing(Route::getDatum));
 
-            mAdapter = new FileListViewAdapter(this, datasoure);
-            getListView().setOnItemClickListener(this);
-            setListAdapter(mAdapter);
+        if (!errors.isEmpty()) {
+            String report = getString(R.string.tour_read_errors) + "\n\n"
+                    + android.text.TextUtils.join("\n\n", errors);
+            if (routes.isEmpty()) {
+                TextView empty = findViewById(android.R.id.empty);
+                empty.setText(report);
+            } else {
+                TextView footer = (TextView) getLayoutInflater().inflate(
+                        R.layout.tour_read_errors, getListView(), false);
+                footer.setText(report);
+                getListView().addFooterView(footer, null, false);
+            }
         }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
+        mAdapter = new FileListViewAdapter(this, routes);
+        setListAdapter(mAdapter);
     }
 
     @Override
-    protected void onListItemClick(ListView l, View v, int position, long id) {
-        System.out.print("FileListActivity:onListItemClick: index =" + position);
-    }
-
-
-
-    private static Date addDays(Date date, int days)
-    {
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
-        cal.add(Calendar.DATE, days); //minus number would decrement the days
-        return cal.getTime();
+    protected void onListItemClick(ListView list, View view, int position, long id) {
+        CurrentObjectNavigation.getInstance().setRoute(mAdapter.getItem(position));
+        startActivity(new Intent(this, LiegenschaftListActivity.class));
     }
 
     protected void exit(){

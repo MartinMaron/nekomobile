@@ -107,69 +107,61 @@ public class FileHandler
         }
     }
 
-    public void preLoadAllRoutes(Activity sourceActivity)
-    {
-        ArrayList<Route> tmpAllRoutes = new ArrayList<>();
+    public ArrayList<String> preLoadAllRoutes() {
+        ArrayList<String> errors = new ArrayList<>();
+        allRoutes.clear();
+        File dir = new File(GlobalConst.PATH_NEKOMOBILE);
+        File[] files;
         try {
-            File dir = new File(GlobalConst.PATH_NEKOMOBILE);
-            if (!dir.exists()) {
-                Toast.makeText(sourceActivity, TAG + ":" + dir.getAbsolutePath() + " existiert nicht.", Toast.LENGTH_SHORT).show();
-            }
-            if (!dir.canRead()) {
-                Toast.makeText(sourceActivity, TAG + ":" + dir.getAbsolutePath() + " kann nicht gelesen werden.", Toast.LENGTH_SHORT).show();
-            }
-            String[] list = dir.list();
-            if (list != null) {
-                for (String file : list) {
-                    if (file.endsWith("neko.xml") && !file.startsWith(".trashed")) {
-                        try {
-                            Route route = loadFile(GlobalConst.PATH_NEKOMOBILE + "/" + file,true, sourceActivity);
-                            Calendar validDate = Calendar.getInstance();
-                            validDate.add(Calendar.DATE, GlobalConst.DAYS_TO_ARCHIVE);
-                            if (route.getDatum().after(validDate.getTime())){
-                                tmpAllRoutes.add(route);
-                            }
-                        }catch (Exception e)
-                        {
-                            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-                            Log.e(TAG, e.getMessage(),e);
-                        }
-                    }
+            files = dir.listFiles(file -> file.isFile() && file.getName().endsWith("neko.xml")
+                    && !file.getName().startsWith(".trashed"));
+        } catch (SecurityException ex) {
+            files = null;
+        }
+        if (files == null) {
+            errors.add(dir.getAbsolutePath() + " – Tourenordner nicht lesbar.");
+            return errors;
+        }
+
+        Arrays.sort(files);
+        Calendar cutoff = Calendar.getInstance();
+        cutoff.add(Calendar.DATE, GlobalConst.DAYS_TO_ARCHIVE);
+        for (File file : files) {
+            try {
+                Route route = readRoute(file);
+                if (route.getDatum().after(cutoff.getTime())) allRoutes.add(route);
+            } catch (Exception ex) {
+                String reason = ex.getMessage();
+                if (ex instanceof org.xml.sax.SAXParseException) {
+                    int line = ((org.xml.sax.SAXParseException) ex).getLineNumber();
+                    reason = "Ungültiges XML" + (line > 0 ? " in Zeile " + line : "") + ".";
                 }
+                errors.add(file.getName() + " – " + (reason == null ? "Datei nicht lesbar." : reason));
+                Log.w(TAG, "Tourdatei nicht gelesen: " + file.getName(), ex);
             }
         }
-        catch (Exception e)
-        {
-            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-        }
-        finally
-        {
-            this.allRoutes.clear();
-            this.allRoutes.addAll(tmpAllRoutes);
-        }
+        return errors;
     }
 
-    public Route loadFile(String pfileName, Boolean withSubElements, Activity sourceActivity)
-    {
-        Route route = null;
-        try {
-            File file = new File(pfileName);
-            InputStream fileInputStream = new FileInputStream(file);
-
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.parse(fileInputStream);
-
-            Element element = doc.getDocumentElement();
-            element.normalize();
-            route = new Route();
-            route.updateRouteFromXmlElement(element, withSubElements);
+    private Route readRoute(File file) throws Exception {
+        try (java.io.BufferedInputStream input = new java.io.BufferedInputStream(new FileInputStream(file))) {
+            input.mark(4);
+            int first = input.read();
+            if (first < 0 || (first == 0xef && input.read() == 0xbb && input.read() == 0xbf && input.read() < 0)) {
+                throw new java.io.IOException("Datei ist leer.");
+            }
+            input.reset();
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Element element = builder.parse(input).getDocumentElement();
+            if (!"route".equalsIgnoreCase(element.getTagName())) {
+                throw new java.io.IOException("Das XML enthält keine Tour.");
+            }
+            Route route = new Route();
+            route.updateRouteFromXmlElement(element, true);
+            if (route.getDatum() == null) throw new java.io.IOException("Tourdatum fehlt oder ist ungültig.");
             route.setAndroidFileName(file.getName());
-        } catch (Exception e) {
-            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
+            return route;
         }
-        return route;
     }
 
     public void archiveAllFiles() {

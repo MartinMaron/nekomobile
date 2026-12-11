@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
+import android.support.v7.widget.Toolbar;
+import android.widget.TextView;
+import de.eneko.nekomobile.activities.models.LiegenschaftModel;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -40,14 +43,20 @@ public class NutzerListActivity extends AppCompatActivity implements
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_list_view);
-
-        getSupportActionBar().setTitle(CurrentObjectNavigation.getInstance().getLiegenschaft().getBaseModel().getAdresse());
-        if(!CurrentObjectNavigation.getInstance().getLiegenschaft().getBaseModel().getBemerkung().equals(""));
-        {
-            getSupportActionBar().setSubtitle(CurrentObjectNavigation.getInstance().getLiegenschaft().getBaseModel().getBemerkung());
-        }
-        mListView = findViewById(R.id.listView);
+        setContentView(R.layout.activity_tour_list);
+        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        Toolbar toolbar = findViewById(R.id.tourToolbar);
+        LiegenschaftModel property = CurrentObjectNavigation.getInstance().getLiegenschaft().getBaseModel();
+        toolbar.setTitle(R.string.resident_list_title);
+        String address = property.getAdresse();
+        String note = property.getBemerkung();
+        toolbar.setSubtitle(android.text.TextUtils.isEmpty(note) ? address : address + " · " + note);
+        setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        mListView = findViewById(android.R.id.list);
+        TextView empty = findViewById(android.R.id.empty);
+        empty.setText(R.string.resident_list_empty);
+        mListView.setEmptyView(empty);
         mListView.setOnItemClickListener(this);
         mListView.setOnItemLongClickListener(this);
     }

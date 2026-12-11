@@ -9,6 +9,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Toast;
+import android.widget.TextView;
+import android.support.v7.widget.Toolbar;
+import de.eneko.nekomobile.R;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,6 +36,14 @@ public class LiegenschaftListActivity extends ListActivity implements AdapterVie
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_tour_list);
+        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        Toolbar toolbar = findViewById(R.id.tourToolbar);
+        toolbar.setTitle(R.string.property_list_title);
+        toolbar.setSubtitle(CurrentObjectNavigation.getInstance().getRoute().getBezeichnung());
+        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        TextView empty = findViewById(android.R.id.empty);
+        empty.setText(R.string.property_list_empty);
         getListView().setOnItemClickListener(this);
         getListView().setOnItemLongClickListener(this);
         loadDatasourceCore();

@@ -17,7 +17,7 @@ public class GlobalConst {
         return name.toLowerCase(java.util.Locale.ROOT).endsWith(".droid.xml");
     }
 
-    public static final String NEKOMOBILE_USER = "jakub";
+    public static final String NEKOMOBILE_USER = "martin";
 
 
     //Sontex
