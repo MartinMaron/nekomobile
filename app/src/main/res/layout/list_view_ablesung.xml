@@ -19,16 +19,6 @@
         android:text="@string/empty" />
 
     <ImageView
-        android:id="@+id/btShowEximFunk"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_15"
-        android:layout_alignParentEnd="true"
-        android:onClick="onClick"
-        android:clickable="true"
-        android:src="@drawable/icon_ablesung_exim"
-        android:text="@string/empty" />
-
-    <ImageView
         android:id="@+id/btShowStandard"
         android:layout_width="@dimen/dp_faktor_30"
         android:layout_height="@dimen/dp_faktor_15"

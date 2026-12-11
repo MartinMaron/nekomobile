@@ -6,7 +6,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 
@@ -43,24 +42,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name="com.dropbox.core.android.AuthActivity"
-            android:configChanges="orientation|keyboard"
-            android:launchMode="singleTask">
-            <intent-filter>
-
-                <!-- Change this to be db- followed by your app key -->
-                <data android:scheme="db-wg2kll96fpshl3t" />
-
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.BROWSABLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-        <activity android:name=".activities.DropboxFilesActivity"
-            android:screenOrientation="portrait"
-            />
         <activity android:name=".activities.detail.Messgeraete.MessgaeretAustauschActivity"
             android:screenOrientation="portrait"
             />
@@ -127,6 +108,5 @@
         <activity android:name=".activities.list.NutzerTodosListActivity"
             android:screenOrientation="portrait"
             />
-        <service android:name=".services.DropBoxService" />
     </application>
 </manifest>

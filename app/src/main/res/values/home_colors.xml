@@ -1,0 +1,8 @@
+<resources>
+    <color name="home_canvas">#F3F6F9</color>
+    <color name="home_surface">#FFFFFF</color>
+    <color name="home_text">#162C40</color>
+    <color name="home_secondary">#486279</color>
+    <color name="home_primary">#164D77</color>
+    <color name="home_line">#CDD9E2</color>
+</resources>

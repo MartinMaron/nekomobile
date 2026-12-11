@@ -12,19 +12,19 @@ import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.MainActivity;
 
 public class FTPManager {
+    public static final int STATUS_ONLY = 1;
+    public static final int FINISHED = 2;
     private static final String DEFAULT_HOST = "eneko.zapto.org";
     private static final int REQUEST_FTP_STORAGE = 4104;
     public static final String NEKOMOBILE_PATH = GlobalConst.NEKOMOBILE_USER + "/nekomobile";
     public static final String QUNDIS_PATH = GlobalConst.NEKOMOBILE_USER + "/qundis";
     public static final String SONTEX_PATH = GlobalConst.NEKOMOBILE_USER + "/sontex";
-    public static final String EXIM_PATH = GlobalConst.NEKOMOBILE_USER + "/exim";
     public static final String BILDER_PATH = GlobalConst.NEKOMOBILE_USER + "/bilder";
 
     private String uname = "nekoadmin";
     private String haslo = "neko2008";
     private int port = 21;
     private final MainActivity activity;
-    private String ftpHost = DEFAULT_HOST;
     private Runnable pendingTransfer;
     private Handler pendingHandler;
     private String pendingPermission;
@@ -38,13 +38,13 @@ public class FTPManager {
         activity = mainActivity;
     }
 
-    public void uploadTestFile(String host, String name, String subdirectory, File source) throws IOException {
-        new FtpFileUploader().upload(resolveHost(host),
+    public void uploadTestFile(String name, String subdirectory, File source) throws IOException {
+        new FtpFileUploader().upload(DEFAULT_HOST,
                 port, uname, haslo, "/" + NEKOMOBILE_PATH + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
     }
 
-    public File downloadTestFile(String host, String name, File directory) throws IOException {
-        return new FtpFileDownloader().download(resolveHost(host),
+    public File downloadTestFile(String name, File directory) throws IOException {
+        return new FtpFileDownloader().download(DEFAULT_HOST,
                 port, uname, haslo, "/" + NEKOMOBILE_PATH, name, directory);
     }
 
@@ -61,13 +61,14 @@ public class FTPManager {
     }
 
     private void start(Action action, Handler handler) {
-        String host = ftpHost;
-        Runnable transfer = () -> TRANSFERS.execute(() -> sync(action, host, handler));
+        Runnable transfer = () -> TRANSFERS.execute(() -> sync(action, DEFAULT_HOST, handler));
         String permission = action == Action.UPLOAD ? Manifest.permission.READ_EXTERNAL_STORAGE
                 : Manifest.permission.WRITE_EXTERNAL_STORAGE;
         if (activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+            handler.obtainMessage(STATUS_ONLY, "FTP-Abgleich angefordert …").sendToTarget();
             transfer.run();
         } else if (pendingTransfer == null) {
+            handler.obtainMessage(STATUS_ONLY, "Warte auf Speicherfreigabe …").sendToTarget();
             pendingTransfer = transfer;
             pendingHandler = handler;
             pendingPermission = permission;
@@ -84,41 +85,37 @@ public class FTPManager {
         if (activity.checkSelfPermission(pendingPermission) == PackageManager.PERMISSION_GRANTED) {
             transfer.run();
         } else {
-            handler.obtainMessage(0, "Speicherzugriff für den FTP-Abgleich erforderlich.").sendToTarget();
+            handler.obtainMessage(FINISHED, "Speicherzugriff für den FTP-Abgleich erforderlich.").sendToTarget();
         }
     }
 
     private void sync(Action action, String host, Handler handler) {
-        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, port, uname, haslo),
-                message -> handler.obtainMessage(0, message).sendToTarget());
+        String operation = action == Action.DOWNLOAD ? "Download" : action == Action.PHOTOS ? "Bild-Upload" : "Datei-Upload";
+        handler.obtainMessage(STATUS_ONLY, operation + " gestartet").sendToTarget();
+        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, port, uname, haslo,
+                phase -> handler.obtainMessage(STATUS_ONLY, operation + " · " + phase).sendToTarget()),
+                message -> handler.obtainMessage(0, message).sendToTarget(),
+                message -> handler.obtainMessage(STATUS_ONLY, message).sendToTarget());
         try {
             if (action == Action.PHOTOS) {
                 batch.upload("/" + BILDER_PATH, new File(GlobalConst.PATH_NEKOMOBILE_PICTURES), "/" + BILDER_PATH);
             } else {
                 String[][] paths = {{NEKOMOBILE_PATH, GlobalConst.PATH_NEKOMOBILE},
-                        {SONTEX_PATH, GlobalConst.PATH_SONTEX}, {EXIM_PATH, GlobalConst.PATH_EXIM},
+                        {SONTEX_PATH, GlobalConst.PATH_SONTEX},
                         {QUNDIS_PATH, GlobalConst.PATH_QUNDIS}};
                 for (String[] path : paths) {
                     if (action == Action.DOWNLOAD) batch.download("/" + path[0], new File(path[1]));
                     else batch.upload("/" + path[0], new File(path[1]), "/" + BILDER_PATH);
                 }
             }
-            handler.obtainMessage(0, batch.summary()).sendToTarget();
+            handler.obtainMessage(FINISHED, operation + ": " + batch.summary()).sendToTarget();
         } catch (IOException | SecurityException ex) {
             Log.e("FTPManager", "FTP-Abgleich mit " + host, ex);
-            handler.obtainMessage(0, "FTP-Fehler: " + ex.getMessage() + "\n" + batch.summary()).sendToTarget();
+            handler.obtainMessage(FINISHED, "FTP-Fehler: " + ex.getMessage() + "\n" + batch.summary()).sendToTarget();
         }
     }
 
-    private static String resolveHost(String host) {
-        return host.trim().isEmpty() ? DEFAULT_HOST : host.trim();
-    }
-
-    public void setFtpHost(String host) {
-        ftpHost = resolveHost(host);
-    }
-
     public String getFtpHost() {
-        return ftpHost;
+        return DEFAULT_HOST;
     }
 }

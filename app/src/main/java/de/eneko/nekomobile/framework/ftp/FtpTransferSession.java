@@ -20,9 +20,16 @@ final class FtpTransferSession {
     private final int port;
     private final String user;
     private final String password;
+    private final java.util.function.Consumer<String> status;
     private boolean passive = true;
 
     FtpTransferSession(String host, int port, String user, String password) {
+        this(host, port, user, password, ignored -> {});
+    }
+
+    FtpTransferSession(String host, int port, String user, String password,
+                       java.util.function.Consumer<String> status) {
+        this.status = status;
         this.host = host;
         this.port = port;
         this.user = user;
@@ -44,11 +51,11 @@ final class FtpTransferSession {
 
     <T> T inDirectory(String directory, DirectoryMode mode, Operation<T> operation) throws IOException {
         try {
-            return run(host, port, user, password, directory, passive, mode, operation);
+            return run(directory, mode, operation);
         } catch (PassiveDataException passiveFailure) {
             try {
                 passive = false;
-                return run(host, port, user, password, directory, passive, mode, operation);
+                return run(directory, mode, operation);
             } catch (IOException activeFailure) {
                 activeFailure.addSuppressed(passiveFailure);
                 throw activeFailure;
@@ -56,8 +63,7 @@ final class FtpTransferSession {
         }
     }
 
-    private static <T> T run(String host, int port, String user, String password, String remoteDirectory,
-                             boolean passive, DirectoryMode mode, Operation<T> operation) throws IOException {
+    private <T> T run(String remoteDirectory, DirectoryMode mode, Operation<T> operation) throws IOException {
         FTPClient client = new FTPClient();
         client.setConnectTimeout(TIMEOUT_MS);
         client.setDefaultTimeout(TIMEOUT_MS);
@@ -66,6 +72,7 @@ final class FtpTransferSession {
         boolean transferring = false;
         String step = "Verbindung zu " + host;
         try {
+            status.accept(passive ? "Verbinde mit " + host + " …" : "Verbinde im aktiven Modus mit " + host + " …");
             InetAddress[] addresses = InetAddress.getAllByName(host);
             InetAddress server = addresses[0];
             for (InetAddress address : addresses) {
@@ -77,6 +84,7 @@ final class FtpTransferSession {
             client.connect(server, port);
             check(client, FTPReply.isPositiveCompletion(client.getReplyCode()));
             step = "Anmeldung";
+            status.accept("Melde am FTP-Server an …");
             check(client, client.login(user, password));
             if (passive) client.enterLocalPassiveMode();
             else client.enterLocalActiveMode();
@@ -84,6 +92,7 @@ final class FtpTransferSession {
             step = "Binärmodus";
             check(client, client.setFileType(FTP.BINARY_FILE_TYPE));
             step = "Ordner " + remoteDirectory;
+            status.accept("Öffne Ordner " + remoteDirectory + " …");
             if (mode == DirectoryMode.CREATE_IF_MISSING) {
                 FtpUploadDirectory.enter(client, remoteDirectory);
             } else {

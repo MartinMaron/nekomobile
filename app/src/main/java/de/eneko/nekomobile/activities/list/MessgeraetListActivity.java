@@ -315,9 +315,6 @@ public abstract class MessgeraetListActivity extends AppCompatActivity
             @Override
             public void onClick(View view) {
                 switch (view.getId()){
-                    case R.id.btShowEximFunk:
-                            MessgeraeteConroller.getInstance().setGereteart(MessgeraeteConroller.GeraeteArt.EXIM);
-                        break;
                     case R.id.btShowSontexFunk:
                         MessgeraeteConroller.getInstance().setGereteart(MessgeraeteConroller.GeraeteArt.SONTEX);
                         break;

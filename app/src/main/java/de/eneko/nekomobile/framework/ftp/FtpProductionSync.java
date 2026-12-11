@@ -1,5 +1,7 @@
 package de.eneko.nekomobile.framework.ftp;
 
+import de.eneko.nekomobile.GlobalConst;
+
 import org.apache.commons.net.ftp.FTPFile;
 
 import java.io.File;
@@ -16,10 +18,16 @@ final class FtpProductionSync {
     private static final String DONE = "XXX_DONE_XXX_";
     private final FtpTransferSession session;
     private final Consumer<String> progress;
+    private final Consumer<String> currentFile;
     private int transferred;
     private int archived;
 
     FtpProductionSync(FtpTransferSession session, Consumer<String> progress) {
+        this(session, progress, ignored -> {});
+    }
+
+    FtpProductionSync(FtpTransferSession session, Consumer<String> progress, Consumer<String> currentFile) {
+        this.currentFile = currentFile;
         this.session = session;
         this.progress = progress;
     }
@@ -30,11 +38,13 @@ final class FtpProductionSync {
 
     void download(String remote, File local) throws IOException {
         session.inDirectory(remote, FtpTransferSession.DirectoryMode.EXISTING, client -> {
+            currentFile.accept("Lese Dateiliste aus " + remote + " …");
             FTPFile[] entries = FtpTransferSession.listFiles(client);
             Files.createDirectories(local.toPath());
             Set<String> completed = new HashSet<>();
             for (FTPFile entry : entries) {
                 String name = entry.getName();
+                if (GlobalConst.isRetiredTransferFile(name)) continue;
                 if (entry.isFile() && name.startsWith(DONE)) {
                     String original = name.substring(DONE.length());
                     FtpUploadDirectory.validatePart(original);
@@ -45,10 +55,12 @@ final class FtpProductionSync {
             }
             for (FTPFile entry : entries) {
                 String name = entry.getName();
+                if (GlobalConst.isRetiredTransferFile(name)) continue;
                 if (!entry.isFile() || name.startsWith(DONE) || completed.contains(name)
                         || isStagingFile(name)) continue;
                 FtpUploadDirectory.validatePart(name);
                 if (new File(local, name).exists()) continue;
+                currentFile.accept("Download: " + name);
                 FtpFileDownloader.downloadEntry(client, entry, local, false);
                 transferred++;
                 progress.accept("Heruntergeladen: " + name);
@@ -71,11 +83,13 @@ final class FtpProductionSync {
     }
 
     void upload(String remote, File local, String picturesRoot) throws IOException {
+        currentFile.accept("Prüfe lokale Dateien in " + local.getName() + " …");
         if (!local.exists()) return;
         File[] files = local.listFiles(File::isFile);
         if (files == null) throw new IOException("Ordner nicht lesbar: " + local);
         for (File file : files) {
             String name = file.getName();
+            if (GlobalConst.isRetiredTransferFile(name)) continue;
             if (isStagingFile(name) || name.startsWith(DONE)) continue;
             String directory = remote;
             String target = name;
@@ -94,6 +108,7 @@ final class FtpProductionSync {
             String filename = target;
             String uploaded = session.inDirectory(directory, FtpTransferSession.DirectoryMode.CREATE_IF_MISSING,
                     client -> {
+                        currentFile.accept("Prüfe Zieldatei " + filename + " …");
                         String match = null;
                         for (FTPFile entry : FtpTransferSession.listFiles(client)) {
                             if (!entry.isFile() || !entry.getName().contains(filename)) continue;
@@ -102,6 +117,7 @@ final class FtpProductionSync {
                         }
                         String destination = match == null ? filename : match;
                         FtpUploadDirectory.validatePart(destination);
+                        currentFile.accept("Upload: " + destination);
                         FtpFileUploader.upload(client, destination, file);
                         return destination;
                     });

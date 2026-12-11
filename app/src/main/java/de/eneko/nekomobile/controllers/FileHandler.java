@@ -27,7 +27,6 @@ import javax.xml.transform.stream.StreamResult;
 
 import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.beans.Route;
-import de.eneko.nekomobile.framework.dropbox.NekoDropBox;
 import de.eneko.nekomobile.framework.ftp.FTPManager;
 
 
@@ -50,7 +49,6 @@ public class FileHandler
     private static final String TAG = FileHandler.class.getName();
     private static FileHandler instance = null;
     private ArrayList<Route> allRoutes = new ArrayList<>();
-    private NekoDropBox mNekoDropBox = null;
 
     private FTPManager mFTPManager = null;
 
@@ -177,7 +175,6 @@ public class FileHandler
     public void archiveAllFiles() {
         moveFilesToArchive(GlobalConst.PATH_NEKOMOBILE);
         moveFilesToArchive(GlobalConst.PATH_SONTEX);
-        moveFilesToArchive(GlobalConst.PATH_EXIM);
         moveFilesToArchive(GlobalConst.PATH_QUNDIS);
     }
 
@@ -190,6 +187,7 @@ public class FileHandler
         File dir = new File(pHomeDevicePath);
         if (dir != null && dir.listFiles() != null && dir.listFiles().length > 0) {
             for (File loopfile : Arrays.stream(dir.listFiles()).collect(Collectors.toList())) {
+                if (GlobalConst.isRetiredTransferFile(loopfile.getName())) continue;
                 if (loopfile.isFile() && loopfile.exists()) {
                     archiveFile(archivePath, loopfile);
                 }
@@ -204,14 +202,6 @@ public class FileHandler
         String lastModifiedString = zeitformat.format(new Date(file.lastModified()));
         file.renameTo(new File(archivePath,lastModifiedString + "_" + file.getName()));
         file.delete();
-    }
-
-    public NekoDropBox getNekoDropBox() {
-        return mNekoDropBox;
-    }
-
-    public void setNekoDropBox(NekoDropBox nekoDropBox) {
-        mNekoDropBox = nekoDropBox;
     }
 
     public FTPManager getFTPManager() {

@@ -1,82 +1,84 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorAccent"
-    tools:context=".MainActivity"
-    tools:showIn="@layout/app_bar_main">
-
-    <Button
-        android:id="@+id/btCmdGetRoutes"
+    android:background="@color/home_canvas"
+    android:fillViewport="true">
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:drawableLeft="@drawable/ic_menu_manage"
-        android:text="@string/routen_oeffnen" />
+            android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:focusableInTouchMode="true"
+        android:padding="20dp">
+        <Button
+            android:id="@+id/btCmdGetRoutes"
+            style="@style/HomeAction"
+            android:background="@drawable/home_primary"
+            android:minHeight="72dp"
+            android:textSize="21sp"
+            android:textColor="#FFFFFF"
+            android:drawableStart="@drawable/ic_menu_manage"
+            android:drawableTint="#FFFFFF"
+            android:text="@string/home_btCmdGetRoutes" />
 
-    <EditText
-        android:id="@+id/etFTP_IP"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_faktor_10"
-        android:layout_below="@id/btCmdGetRoutes"
-        android:layout_marginTop="@dimen/dp_faktor_5"
-        android:layout_marginBottom="@dimen/dp_faktor_5"
-        android:background="@color/_light_green"
-        android:gravity="center"
-        android:hint="1.1.1.1"
-        android:textColor="@color/black"
-        android:textSize="@dimen/sp_faktor_15" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textColor="@color/home_secondary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:text="@string/home_transfers" />
 
+        <Button
+            android:id="@+id/btCmdFtpDownload"
+            style="@style/HomeAction"
+            android:drawableStart="@android:drawable/stat_sys_download"
+            android:drawableTint="@color/home_secondary"
+            android:text="@string/home_btCmdFtpDownload" />
 
-    <Button
-        android:id="@+id/btCmdFtpDownload"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_faktor_12"
-        android:layout_below="@id/etFTP_IP"
-        android:layout_marginTop="@dimen/dp_faktor_4"
-        android:backgroundTint="@color/colorPrimary"
-        android:drawableLeft="@android:drawable/stat_sys_download"
-        android:text="@string/dateien_herunterladen" />
+        <Button
+            android:id="@+id/btCmdFtpUpload"
+            style="@style/HomeAction"
+            android:drawableStart="@android:drawable/stat_sys_upload"
+            android:drawableTint="@color/home_secondary"
+            android:text="@string/home_btCmdFtpUpload" />
 
+        <Button
+            android:id="@+id/btCmdFtpPhotoUpload"
+            style="@style/HomeAction"
+            android:drawableStart="@drawable/ic_menu_camera"
+            android:drawableTint="@color/home_secondary"
+            android:text="@string/home_btCmdFtpPhotoUpload" />
 
-    <Button
-        android:id="@+id/btCmdFtpUpload"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/btCmdFtpDownload"
-        android:backgroundTint="@color/colorPrimaryDark"
-        android:drawableLeft="@android:drawable/stat_sys_upload"
-        android:text="@string/dateien_uload" />
+        <ProgressBar
+            android:id="@+id/homeTransferProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="12dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/home_secondary"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btCmdFtpPhotoUpload"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/btCmdFtpUpload"
-        android:backgroundTint="@color/indigo"
-        android:drawableLeft="@drawable/ic_menu_camera"
-        android:text="@string/bilder_upload" />
+        <TextView
+            android:id="@+id/homeTransferStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="12dp"
+            android:textColor="@color/home_text"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btCmdArchiviere"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/btCmdFtpPhotoUpload"
-        android:layout_marginTop="125dp"
-        android:drawableLeft="@android:drawable/ic_notification_clear_all"
-        android:text="@string/dateien_archivieren" />
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
-
-
-
-    <!--    <TextView-->
-<!--        android:id="@+id/tvWelcome"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="60dp"-->
-<!--        android:foregroundGravity="center"-->
-<!--        android:gravity="center"-->
-<!--        android:text="Cos tam"-->
-<!--        android:textAlignment="gravity"-->
-<!--        android:textColor="?android:attr/colorSecondary" />-->
-</RelativeLayout>
+        <Button
+            android:id="@+id/btCmdArchiviere"
+            android:layout_marginTop="32dp"
+            style="@style/HomeAction"
+            android:text="@string/home_btCmdArchiviere" />
+    </LinearLayout>
+</ScrollView>

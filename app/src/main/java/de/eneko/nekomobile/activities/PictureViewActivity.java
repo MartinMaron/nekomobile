@@ -10,10 +10,6 @@ import com.github.chrisbanes.photoview.PhotoView;
 import de.eneko.nekomobile.R;
 
 
-/**
- * Activity that displays the content of a path in dropbox and lets users navigate folders,
- * and upload/download files
- */
 public class PictureViewActivity extends AppCompatActivity {
     private static final String TAG = PictureViewActivity.class.getName();
     protected PhotoView imageView = null;

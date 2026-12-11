@@ -13,7 +13,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
-import android.support.design.widget.FloatingActionButton;
 import android.support.design.widget.NavigationView;
 import android.support.v4.content.ContextCompat;
 import android.support.v4.view.GravityCompat;
@@ -28,6 +27,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.widget.TextView;
+import android.content.SharedPreferences;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -39,15 +40,10 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.Files;
 import de.eneko.nekomobile.framework.ftp.PublicDownloads;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 
 import de.eneko.nekomobile.controllers.Dict;
 import de.eneko.nekomobile.controllers.FileHandler;
-import de.eneko.nekomobile.framework.dropbox.NekoDropBox;
 import de.eneko.nekomobile.framework.ftp.FTPManager;
 import de.eneko.nekomobile.listener.MainActivityOnClickListener;
 import okhttp3.Call;
@@ -64,8 +60,12 @@ public class MainActivity extends AppCompatActivity
     HandlerThread handlerThread = null;
     Handler requestHandler = null;
     private Handler ftpStatus;
-    private EditText etFtpip = null;
-    public static final String FTP_FILE = "FTP_IP.txt";
+    private SharedPreferences transferHistory;
+    private TextView transferStatus;
+    private View transferProgress;
+    private static final String PROCESS_SESSION = java.util.UUID.randomUUID().toString();
+    private final SharedPreferences.OnSharedPreferenceChangeListener statusListener =
+            (preferences, key) -> refreshTransferStatus();
 
 
     @Override
@@ -77,18 +77,17 @@ public class MainActivity extends AppCompatActivity
 
         // erstellen der Activity
         setContentView(R.layout.activity_main);
+        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_primary));
         // initialisierung listener
         MainActivityOnClickListener mainActivityOnClickListener = new MainActivityOnClickListener(this);
 
         // init Toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setTitle("Hallo " + GlobalConst.NEKOMOBILE_USER);
+        String employee = GlobalConst.NEKOMOBILE_USER;
+        toolbar.setTitle(R.string.app_name);
+        toolbar.setSubtitle(getString(R.string.home_employee, employee.isEmpty() ? employee
+                : Character.toUpperCase(employee.charAt(0)) + employee.substring(1)));
         setSupportActionBar(toolbar);
-
-        // init FloatingActionButton
-        FloatingActionButton fab = findViewById(R.id.fab);
-        //fab.setVisibility(NavigationView.VISIBLE);
-        fab.setOnClickListener(mainActivityOnClickListener);
 
         Display display = getWindowManager().getDefaultDisplay();
         Point size = new Point();
@@ -121,14 +120,24 @@ public class MainActivity extends AppCompatActivity
         handlerThread.start();
         /* Create a Handler for HandlerThread to post Runnable object */
         requestHandler = new Handler(handlerThread.getLooper());
+        transferProgress = findViewById(R.id.homeTransferProgress);
+        transferStatus = findViewById(R.id.homeTransferStatus);
+        transferHistory = getSharedPreferences("ftp_status_" + GlobalConst.NEKOMOBILE_USER, MODE_PRIVATE);
+        transferHistory.registerOnSharedPreferenceChangeListener(statusListener);
+        refreshTransferStatus();
         ftpStatus = new Handler(getMainLooper()){
             @Override
             public void handleMessage(Message msg) {
-                //txtView.setText((String) msg.obj);
-                Toast.makeText(MainActivity.this,
-                        (String)msg.obj,
-                        Toast.LENGTH_SHORT)
-                        .show();
+                String time = android.text.format.DateFormat.getTimeFormat(MainActivity.this)
+                        .format(new java.util.Date());
+                SharedPreferences.Editor status = transferHistory.edit();
+                if (msg.what == FTPManager.FINISHED) {
+                    status.remove("session").remove("current_message")
+                            .putString("last_message", msg.obj + " · " + time);
+                } else {
+                    status.putString("session", PROCESS_SESSION).putString("current_message", (String) msg.obj);
+                }
+                status.apply();
             }
         };
 
@@ -137,7 +146,6 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void onClick(View view) {
 
-                WriteFtpData();
                 FileHandler.getInstance().getFTPManager().download(ftpStatus);
             }
         });
@@ -147,7 +155,6 @@ public class MainActivity extends AppCompatActivity
         btCmdFtpUpload.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                WriteFtpData();
                 FileHandler.getInstance().getFTPManager().upload(ftpStatus);
             }
 
@@ -157,7 +164,6 @@ public class MainActivity extends AppCompatActivity
         btCmdFtpUploadPhotos.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                WriteFtpData();
                 FileHandler.getInstance().getFTPManager().uploadFiles(ftpStatus);
             }
 
@@ -193,57 +199,27 @@ public class MainActivity extends AppCompatActivity
         });
         //registerNetworkCallback();
 
-        etFtpip = findViewById(R.id.etFTP_IP);
-        ReadFtp();
-
         initializeHlptas();
     }
 
 
+    private void refreshTransferStatus() {
+        boolean busy = PROCESS_SESSION.equals(transferHistory.getString("session", null));
+        transferProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
+        String message = transferHistory.getString(busy ? "current_message" : "last_message", "");
+        transferStatus.setText(message);
+        transferStatus.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     private void initializeHlptas(){
-//        FileHandler.getInstance().setNekoDropBox(new NekoDropBox(this));
         FileHandler.getInstance().setFTPManager(new FTPManager(this));
         Dict.getInstance().initializeHelpers(this);
     }
 
 
-    public void WriteFtpData() {
-        FileHandler.getInstance().getFTPManager().setFtpHost(etFtpip.getText().toString());
-        try {
-            FileOutputStream fileout=openFileOutput(FTP_FILE, MODE_PRIVATE);
-            OutputStreamWriter outputWriter=new OutputStreamWriter(fileout);
-            outputWriter.write(etFtpip.getText().toString());
-            outputWriter.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    public void ReadFtp() {
-        //reading text from file
-        try {
-            FileInputStream fileIn=openFileInput(FTP_FILE);
-            InputStreamReader InputRead= new InputStreamReader(fileIn);
-
-            char[] inputBuffer= new char[256];
-            String s="";
-            int charRead;
-
-            while ((charRead=InputRead.read(inputBuffer))>0) {
-                // char to string conversion
-                String readstring=String.copyValueOf(inputBuffer,0,charRead);
-                etFtpip.setText(readstring);
-
-           }
-            InputRead.close();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-
     @Override
     protected void onDestroy() {
+        transferHistory.unregisterOnSharedPreferenceChangeListener(statusListener);
         handlerThread.quitSafely();
         super.onDestroy();
     }
@@ -314,7 +290,6 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void uploadFile(Uri uri, String name, String folder) {
-        String host = etFtpip.getText().toString();
         FTPManager ftp = FileHandler.getInstance().getFTPManager();
         Toast.makeText(this, getString(R.string.ftp_upload_running, name), Toast.LENGTH_SHORT).show();
         requestHandler.post(() -> {
@@ -325,7 +300,7 @@ public class MainActivity extends AppCompatActivity
                         if (in == null) throw new IOException(getString(R.string.ftp_upload_unreadable));
                         Files.copy(in, source.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     }
-                    ftp.uploadTestFile(host, name, folder, source);
+                    ftp.uploadTestFile(name, folder, source);
                     String target = FTPManager.NEKOMOBILE_PATH + (folder.isEmpty() ? "" : "/" + folder);
                     showUploadResult(getString(R.string.ftp_upload_result, target,
                             name, source.length()));
@@ -378,7 +353,6 @@ public class MainActivity extends AppCompatActivity
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.ftp_test_start, (dialog, which) -> {
                     String name = filename.getText().toString();
-                    String host = etFtpip.getText().toString();
                     FTPManager ftp = FileHandler.getInstance().getFTPManager();
                     Toast.makeText(this, getString(R.string.ftp_test_running, name), Toast.LENGTH_SHORT).show();
                     requestHandler.post(() -> {
@@ -386,7 +360,7 @@ public class MainActivity extends AppCompatActivity
                         try {
                             File staging = Files.createTempDirectory(getCacheDir().toPath(), "ftp-test-").toFile();
                             try {
-                                File file = ftp.downloadTestFile(host, name, staging);
+                                File file = ftp.downloadTestFile(name, staging);
                                 try {
                                     String savedName = PublicDownloads.save(this, file);
                                     result = getString(R.string.ftp_test_result, savedName, file.length());
