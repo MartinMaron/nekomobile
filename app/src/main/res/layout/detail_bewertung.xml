@@ -20,8 +20,10 @@
         android:textColorHint="@color/home_secondary"
         android:textColor="@color/home_text"
         android:id="@+id/etGrundparameter"
-        android:layout_width="@dimen/dp_faktor_40"
-        android:layout_height="@dimen/dp_faktor_10"
+        android:layout_width="wrap_content"
+        android:layout_alignLeft="@id/lbGrundparameter"
+        android:layout_alignRight="@id/lbGrundparameter"
+        android:layout_height="48dp"
         android:layout_below="@id/lbGrundparameter"
         android:clickable="true"
         android:ems="10"
@@ -31,10 +33,20 @@
         android:text="@string/empty"
         android:textSize="@dimen/sp_faktor_08" />
 
+    <Button
+        android:id="@+id/chooseGrundparameter"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_alignParentRight="true"
+        android:layout_below="@id/lbGrundparameter"
+        android:text="@string/webes_select"
+        android:textAllCaps="false" />
+
     <TextView
         android:id="@+id/lbReihenanordnung"
         android:layout_width="@dimen/dp_faktor_40"
         android:layout_toRightOf="@id/lbGrundparameter"
+        android:layout_toLeftOf="@id/chooseGrundparameter"
         android:visibility="invisible"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/dp_faktor_4"
@@ -50,7 +62,8 @@
         android:layout_height="@dimen/dp_faktor_10"
         android:visibility="invisible"
         android:layout_below="@id/lbReihenanordnung"
-        android:layout_toRightOf="@id/etGrundparameter"
+        android:layout_toRightOf="@id/lbGrundparameter"
+        android:layout_toLeftOf="@id/chooseGrundparameter"
         android:completionThreshold="1"
         android:ems="10"
         android:textSize="@dimen/sp_faktor_08" />

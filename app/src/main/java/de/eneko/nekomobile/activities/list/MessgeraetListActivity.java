@@ -308,8 +308,34 @@ public abstract class MessgeraetListActivity extends AppCompatActivity
 
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                Messgeraet item = (Messgeraet) parent.getItemAtPosition(position);
+                if (item != null && item.getTodo() != null && item.getNummer() != null
+                        && item.getNummer().startsWith("new_") && item.isNew()) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Neuen Zähler entfernen?")
+                            .setMessage("Zähler " + item.getNummer() + " aus dieser Tour entfernen?")
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton("Entfernen", (dialog, which) -> entferneNeuenZaehler(item))
+                            .show();
+                    return true;
+                }
                 mListView.ddAllowed = !mListView.ddAllowed;
                 return true;
+            }
+
+            private void entferneNeuenZaehler(Messgeraet item) {
+                java.util.List<Messgeraet> geraete = item.getTodo().getMessgeraete();
+                int index = geraete.indexOf(item);
+                if (index < 0) return;
+                geraete.remove(index);
+                if (!FileHandler.getInstance().saveFile(this)) {
+                    geraete.add(index, item);
+                    return;
+                }
+                if (CurrentObjectNavigation.getInstance().getMessgeraet() == item) {
+                    CurrentObjectNavigation.getInstance().setMessgeraet(null);
+                }
+                mCurrentAdapter.removeDeletedItem(item);
             }
 
             @Override

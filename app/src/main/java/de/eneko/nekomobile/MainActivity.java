@@ -77,13 +77,13 @@ public class MainActivity extends AppCompatActivity
 
         // erstellen der Activity
         setContentView(R.layout.activity_main);
-        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.home_primary));
+        
         // initialisierung listener
         MainActivityOnClickListener mainActivityOnClickListener = new MainActivityOnClickListener(this);
 
         // init Toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
-        String employee = GlobalConst.NEKOMOBILE_USER;
+        String employee = EmployeeSettings.getName(this);
         toolbar.setTitle(R.string.app_name);
         toolbar.setSubtitle(getString(R.string.home_employee, employee.isEmpty() ? employee
                 : Character.toUpperCase(employee.charAt(0)) + employee.substring(1)));
@@ -107,10 +107,6 @@ public class MainActivity extends AppCompatActivity
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
 
-//        // init welcomeText
-//        TextView tvWelcome = findViewById(R.id.tvWelcome);
-//        tvWelcome.setText("Hallo " + GlobalConst.NEKOMOBILE_USER);
-
         // init Buttons
         Button btCmdGetRoutes = findViewById(R.id.btCmdGetRoutes);
         btCmdGetRoutes.setOnClickListener(mainActivityOnClickListener);
@@ -122,7 +118,7 @@ public class MainActivity extends AppCompatActivity
         requestHandler = new Handler(handlerThread.getLooper());
         transferProgress = findViewById(R.id.homeTransferProgress);
         transferStatus = findViewById(R.id.homeTransferStatus);
-        transferHistory = getSharedPreferences("ftp_status_" + GlobalConst.NEKOMOBILE_USER, MODE_PRIVATE);
+        transferHistory = getSharedPreferences("ftp_status_" + employee, MODE_PRIVATE);
         transferHistory.registerOnSharedPreferenceChangeListener(statusListener);
         refreshTransferStatus();
         ftpStatus = new Handler(getMainLooper()){
@@ -290,7 +286,7 @@ public class MainActivity extends AppCompatActivity
                     folder.setHint(R.string.ftp_upload_folder_hint);
                     builder.setView(folder)
                             .setTitle(R.string.ftp_upload_test_title)
-                            .setMessage(getString(R.string.ftp_upload_confirm, name, FTPManager.NEKOMOBILE_PATH))
+                            .setMessage(getString(R.string.ftp_upload_confirm, name, FileHandler.getInstance().getFTPManager().getNekomobilePath()))
                             .setNegativeButton(android.R.string.cancel, null)
                             .setPositiveButton(R.string.ftp_upload_start, (dialog, which) -> uploadFile(uri, name, folder.getText().toString()))
                             .show();
@@ -313,7 +309,7 @@ public class MainActivity extends AppCompatActivity
                         Files.copy(in, source.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     }
                     ftp.uploadTestFile(name, folder, source);
-                    String target = FTPManager.NEKOMOBILE_PATH + (folder.isEmpty() ? "" : "/" + folder);
+                    String target = ftp.getNekomobilePath() + (folder.isEmpty() ? "" : "/" + folder);
                     showUploadResult(getString(R.string.ftp_upload_result, target,
                             name, source.length()));
                 } finally {
@@ -360,7 +356,7 @@ public class MainActivity extends AppCompatActivity
         filename.setSingleLine(true);
         builder
                 .setTitle(R.string.ftp_test_title)
-                .setMessage(getString(R.string.ftp_test_prompt, FTPManager.NEKOMOBILE_PATH))
+                .setMessage(getString(R.string.ftp_test_prompt, FileHandler.getInstance().getFTPManager().getNekomobilePath()))
                 .setView(filename)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.ftp_test_start, (dialog, which) -> {

@@ -4,10 +4,17 @@
         <item name="android:colorAccent">@color/ui_accent</item>
     </style>
 
-    <style name="NekoThemeBase" parent="Theme.AppCompat.Light.DarkActionBar" />
+    <attr name="nekoBarIconTint" format="color|reference" />
+
+    <style name="NekoThemeBase" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="nekoBarIconTint">@color/bar_text</item>
+    </style>
     <style name="AppTheme" parent="NekoThemeBase">
-        <item name="colorPrimary">@color/home_primary</item>
-        <item name="colorPrimaryDark">@color/home_primary</item>
+        <item name="colorPrimary">@color/bar_surface</item>
+        <item name="colorPrimaryDark">@color/bar_surface</item>
+        <item name="android:statusBarColor">@color/bar_surface</item>
+        <item name="actionBarTheme">@style/AppTheme.AppBarOverlay</item>
         <item name="colorAccent">@color/ui_accent</item>
         <item name="android:colorAccent">@color/ui_accent</item>
         <item name="android:windowBackground">@color/home_canvas</item>
@@ -22,7 +29,13 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Light">
+        <item name="android:textColorPrimary">@color/bar_text</item>
+        <item name="android:textColorSecondary">@color/bar_secondary</item>
+        <item name="colorControlNormal">@color/bar_text</item>
+        <item name="android:colorControlNormal">@color/bar_text</item>
+        <item name="colorPrimary">@color/bar_surface</item>
+    </style>
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 

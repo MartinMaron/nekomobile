@@ -6,4 +6,7 @@
     <color name="home_primary">#205A86</color>
     <color name="home_line">#394B59</color>
     <color name="ui_accent">#9BD2FC</color>
+    <color name="bar_surface">@color/home_primary</color>
+    <color name="bar_text">#FFFFFF</color>
+    <color name="bar_secondary">#E1EDF5</color>
 </resources>

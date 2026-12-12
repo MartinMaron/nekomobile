@@ -4,26 +4,26 @@
 
     <item
         android:id="@+id/menu_item_QundisPltExport"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/ic_qundis"
-        android:iconTintMode="add"
         android:title="QundisPltEport"
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_item_sonexaExport"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_ablesung_sontex_funk"
-        android:iconTintMode="add"
         android:title="Export zu Sonexa"
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_item_sonexaImport"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_ablesung_sontex"
-        android:iconTintMode="add"
         android:title="Import der Ablesung aus Sonexa"
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_item_save"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_save"
-        android:iconTintMode="add"
         android:title="@string/speichern"
         app:showAsAction="always" />
 

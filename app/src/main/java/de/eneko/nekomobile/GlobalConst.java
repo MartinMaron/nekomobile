@@ -17,7 +17,6 @@ public class GlobalConst {
         return name.toLowerCase(java.util.Locale.ROOT).endsWith(".droid.xml");
     }
 
-    public static final String NEKOMOBILE_USER = "martin";
     //Sontex
     public static final String SONTEX_SAVEDBY_SWNAME = "Tools Supercom Android App";
     public static final String SONTEX_SAVEDBY_SWVERSION = "3.0.4";

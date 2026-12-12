@@ -21,7 +21,7 @@ public final class CredentialDialog {
         String message;
         try {
             current = CredentialStore.read(activity);
-            message = "Ein leeres Feld wird beim Speichern gelöscht.";
+            message = "Leere FTP- und Sontex-Felder werden beim Speichern gelöscht.";
         } catch (IOException ex) {
             current = new CredentialStore("", "", "");
             message = ex.getMessage();
@@ -32,6 +32,8 @@ public final class CredentialDialog {
         int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
         form.setPadding(padding, padding, padding, padding);
         form.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        String previousEmployee = EmployeeSettings.getName(activity);
+        EditText employee = field(form, "Mitarbeiter (FTP-Ordner)", previousEmployee, false);
         EditText user = field(form, "FTP-Benutzer", current.user, false);
         EditText password = field(form, "FTP-Passwort", current.password, true);
         EditText token = field(form, "Sontex-Token", current.token, true);
@@ -50,7 +52,15 @@ public final class CredentialDialog {
                 token.setError("Der Token darf keine Leerzeichen oder Sonderzeichen außerhalb von ASCII enthalten.");
                 return;
             }
-            persist(activity, values, dialog, "Zugangsdaten gespeichert.");
+            String name = employee.getText().toString().trim();
+            if (!EmployeeSettings.isValid(name)) {
+                employee.setError("Bitte einen Mitarbeiternamen als einzelnen Ordnernamen eingeben.");
+                return;
+            }
+            if (persist(activity, values, dialog, "Einstellungen gespeichert.") && !previousEmployee.equals(name)) {
+                EmployeeSettings.save(activity, name);
+                activity.recreate();
+            }
         });
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
                 new AlertDialog.Builder(activity, R.style.FtpTestDialog)
@@ -76,13 +86,15 @@ public final class CredentialDialog {
         return field;
     }
 
-    private static void persist(Activity activity, CredentialStore values, AlertDialog dialog, String message) {
+    private static boolean persist(Activity activity, CredentialStore values, AlertDialog dialog, String message) {
         try {
             values.save(activity);
             dialog.dismiss();
             Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+            return true;
         } catch (IOException ex) {
             Toast.makeText(activity, ex.getMessage(), Toast.LENGTH_LONG).show();
+            return false;
         }
     }
 }

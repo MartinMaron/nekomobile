@@ -44,7 +44,7 @@ public class NutzerListActivity extends AppCompatActivity implements
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tour_list);
-        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        
         Toolbar toolbar = findViewById(R.id.tourToolbar);
         LiegenschaftModel property = CurrentObjectNavigation.getInstance().getLiegenschaft().getBaseModel();
         toolbar.setTitle(R.string.resident_list_title);

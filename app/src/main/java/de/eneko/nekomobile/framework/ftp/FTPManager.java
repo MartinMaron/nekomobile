@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 
 import de.eneko.nekomobile.CredentialStore;
+import de.eneko.nekomobile.EmployeeSettings;
 import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.MainActivity;
 
@@ -17,10 +18,11 @@ public class FTPManager {
     public static final int FINISHED = 2;
     private static final String DEFAULT_HOST = "eneko.zapto.org";
     private static final int REQUEST_FTP_STORAGE = 4104;
-    public static final String NEKOMOBILE_PATH = GlobalConst.NEKOMOBILE_USER + "/nekomobile";
-    public static final String QUNDIS_PATH = GlobalConst.NEKOMOBILE_USER + "/qundis";
-    public static final String SONTEX_PATH = GlobalConst.NEKOMOBILE_USER + "/sontex";
-    public static final String BILDER_PATH = GlobalConst.NEKOMOBILE_USER + "/bilder";
+    private final String employee;
+
+    public String getNekomobilePath() {
+        return employee + "/nekomobile";
+    }
 
     private int port = 21;
     private final MainActivity activity;
@@ -35,18 +37,19 @@ public class FTPManager {
 
     public FTPManager(MainActivity mainActivity) {
         activity = mainActivity;
+        employee = EmployeeSettings.getName(mainActivity);
     }
 
     public void uploadTestFile(String name, String subdirectory, File source) throws IOException {
         CredentialStore credentials = CredentialStore.ftp(activity);
         new FtpFileUploader().upload(DEFAULT_HOST,
-                port, credentials.user, credentials.password, "/" + NEKOMOBILE_PATH + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
+                port, credentials.user, credentials.password, "/" + getNekomobilePath() + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
     }
 
     public File downloadTestFile(String name, File directory) throws IOException {
         CredentialStore credentials = CredentialStore.ftp(activity);
         return new FtpFileDownloader().download(DEFAULT_HOST,
-                port, credentials.user, credentials.password, "/" + NEKOMOBILE_PATH, name, directory);
+                port, credentials.user, credentials.password, "/" + getNekomobilePath(), name, directory);
     }
 
     public void download(Handler handler) {
@@ -104,16 +107,17 @@ public class FTPManager {
                 phase -> handler.obtainMessage(STATUS_ONLY, operation + " · " + phase).sendToTarget()),
                 message -> handler.obtainMessage(0, message).sendToTarget(),
                 message -> handler.obtainMessage(STATUS_ONLY, message).sendToTarget());
+        String picturesPath = "/" + employee + "/bilder";
         try {
             if (action == Action.PHOTOS) {
-                batch.upload("/" + BILDER_PATH, new File(GlobalConst.PATH_NEKOMOBILE_PICTURES), "/" + BILDER_PATH);
+                batch.upload(picturesPath, new File(GlobalConst.PATH_NEKOMOBILE_PICTURES), picturesPath);
             } else {
-                String[][] paths = {{NEKOMOBILE_PATH, GlobalConst.PATH_NEKOMOBILE},
-                        {SONTEX_PATH, GlobalConst.PATH_SONTEX},
-                        {QUNDIS_PATH, GlobalConst.PATH_QUNDIS}};
+                String[][] paths = {{getNekomobilePath(), GlobalConst.PATH_NEKOMOBILE},
+                        {employee + "/sontex", GlobalConst.PATH_SONTEX},
+                        {employee + "/qundis", GlobalConst.PATH_QUNDIS}};
                 for (String[] path : paths) {
                     if (action == Action.DOWNLOAD) batch.download("/" + path[0], new File(path[1]));
-                    else batch.upload("/" + path[0], new File(path[1]), "/" + BILDER_PATH);
+                    else batch.upload("/" + path[0], new File(path[1]), picturesPath);
                 }
             }
             handler.obtainMessage(FINISHED, operation + ": " + batch.summary()).sendToTarget();

@@ -37,7 +37,7 @@ public class LiegenschaftListActivity extends ListActivity implements AdapterVie
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tour_list);
-        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        
         Toolbar toolbar = findViewById(R.id.tourToolbar);
         toolbar.setTitle(R.string.property_list_title);
         toolbar.setSubtitle(CurrentObjectNavigation.getInstance().getRoute().getBezeichnung());

@@ -10,12 +10,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="?attr/actionBarSize"
-        android:background="@color/home_primary"
+        android:background="@color/bar_surface"
         android:theme="@style/AppTheme.AppBarOverlay"
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:navigationContentDescription="@string/tour_back"
         app:title="@string/tour_list_title"
-        app:titleTextColor="@android:color/white" />
+        app:subtitleTextColor="@color/bar_secondary"
+        app:titleTextColor="@color/bar_text" />
 
     <ListView
         android:id="@android:id/list"

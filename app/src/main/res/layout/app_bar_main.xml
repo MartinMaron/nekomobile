@@ -8,10 +8,10 @@
         android:layout_width="match_parent"
             android:layout_height="wrap_content"
         android:minHeight="?attr/actionBarSize"
-        android:background="@color/home_primary"
+        android:background="@color/bar_surface"
         android:theme="@style/AppTheme.AppBarOverlay"
         app:popupTheme="@style/AppTheme.PopupOverlay"
-        app:titleTextColor="#FFFFFF"
-        app:subtitleTextColor="#E1EDF5" />
+        app:titleTextColor="@color/bar_text"
+        app:subtitleTextColor="@color/bar_secondary" />
     <include layout="@layout/content_main" />
 </LinearLayout>

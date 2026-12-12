@@ -4,6 +4,7 @@
 
     <item
         android:id="@+id/mi_add_new"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_add"
         android:title="@string/add_new"
         app:showAsAction="always" />

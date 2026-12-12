@@ -27,7 +27,7 @@ public class FileListActivity extends ListActivity {
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tour_list);
-        getWindow().setStatusBarColor(getColor(R.color.home_primary));
+        
         Toolbar toolbar = findViewById(R.id.tourToolbar);
         toolbar.setNavigationOnClickListener(v -> onBackPressed());
         FileHandler handler = FileHandler.getInstance();

@@ -44,6 +44,12 @@ public class MessgeraetListViewAdapter extends ArrayAdapter<Messgeraet> implemen
         getFilter();
     }
 
+    public void removeDeletedItem(Messgeraet item) {
+        values.remove(item);
+        if (valuesFiltered != values) valuesFiltered.remove(item);
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getCount()
     {
