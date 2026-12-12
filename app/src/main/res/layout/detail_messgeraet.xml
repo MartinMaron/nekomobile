@@ -259,6 +259,8 @@
 
     <Spinner
         android:id="@+id/spNewFunkModel"
+        android:spinnerMode="dialog"
+        android:prompt="@string/funkmodul_auswaehlen"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_10"
         android:layout_below="@id/lbNewFunkModel"
@@ -364,17 +366,6 @@
         android:contentDescription="@string/meter_photo"
         app:srcCompat="@drawable/icon_camera" />
 
-    <TextView
-        android:id="@+id/tvFotoNummer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignStart="@id/ivPhoto"
-        android:layout_alignParentEnd="true"
-        android:layout_below="@id/ivPhoto"
-        android:gravity="start"
-        android:textColor="@color/home_text"
-        android:textSize="14sp"
-        android:textStyle="bold" />
 
 
 

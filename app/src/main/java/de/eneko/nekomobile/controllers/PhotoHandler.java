@@ -21,6 +21,25 @@ public class PhotoHandler {
     private static ArrayList<File> photofiles = null;
 
 
+    public void openMeterCamera(String relativePath, String altDatei, String neuDatei,
+                                String alt, String neu, Activity parent) {
+        if (!de.eneko.nekomobile.BuildConfig.DEBUG) {
+            openCameraIntent(relativePath, neuDatei == null ? altDatei : neuDatei, parent);
+            return;
+        }
+        Intent intent = new Intent().setClassName(parent, "de.eneko.nekomobile.MeterCameraActivity");
+        intent.putExtra("altLabel", alt);
+        intent.putExtra("neuLabel", neu);
+        intent.putExtra("altPrefix", relativePath + altDatei);
+        if (neuDatei != null) intent.putExtra("neuPrefix", relativePath + neuDatei);
+        intent.putExtra("directory", de.eneko.nekomobile.GlobalConst.PATH_NEKOMOBILE_PICTURES);
+        parent.startActivityForResult(intent, REQUEST_CAPTURE_IMAGE);
+    }
+
+    public void registerMeterPhoto(File photo) {
+        photofiles.add(photo);
+    }
+
     public void openCameraIntent(String relativeNekoPath, String filename, Activity parent) {
         Intent pictureIntent = new Intent(
                 MediaStore.ACTION_IMAGE_CAPTURE);
@@ -64,7 +83,7 @@ public class PhotoHandler {
 
     public void compressFiles(){
     for (int i = 0;i< photofiles.size();i++){
-            saveBitmapToFile(photofiles.get(i));
+            if (photofiles.get(i).length() > 0) saveBitmapToFile(photofiles.get(i));
         }
         photofiles.clear();
     }

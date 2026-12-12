@@ -20,6 +20,10 @@ import com.google.android.gms.vision.barcode.Barcode;
 import com.notbytes.barcode_reader.BarcodeReaderActivity;
 
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+
+import de.eneko.nekomobile.beans.Messgeraet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,7 +42,6 @@ import de.eneko.nekomobile.framework.BarcodeHelper;
 import de.eneko.nekomobile.framework.FormatHelper;
 
 public class DetailViewHolder extends MessgeraetBaseViewHolder {
-    private TextView fotoNummerAnzeige;
     protected ArrayAdapter<ZaehlerModel> spNewModelAdapter = null;
     protected ArrayAdapter<FunkModel> spNewFunkModelAdapter = null;
     protected ArrayAdapter<FunkCheck_Austauschgrund> spAustauschGrundAdapter = null;
@@ -79,8 +82,6 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
         setCbDefekt(getActivity().findViewById(R.id.cbDefekt));
         setLbBemerkung(getActivity().findViewById(R.id.lbBemerkung));
         setEtBemerkung(getActivity().findViewById(R.id.etBemerkung));
-        fotoNummerAnzeige = getActivity().findViewById(R.id.tvFotoNummer);
-        if (fotoNummerAnzeige != null) fotoNummerAnzeige.setOnClickListener(v -> getIvPhoto().performClick());
 
         setLbStartwert(getActivity().findViewById(R.id.lbStartwert));
         setLbProcente(getActivity().findViewById(R.id.lbProcente));
@@ -142,9 +143,33 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
             getSpNewModel().setAdapter(spNewModelAdapter);
         }
         if (getSpNewFunkModel() != null) {
-            spNewFunkModelAdapter = new ArrayAdapter<FunkModel>(mActivity, android.R.layout.simple_spinner_dropdown_item, Dict.getInstance().getFunkModels());
-            spNewFunkModelAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            Map<String, Integer> anzahl = new HashMap<>();
+            for (Messgeraet geraet : CurrentObjectNavigation.getInstance().getLiegenschaft().getMessgeraets()) {
+                String nummer = geraet.getNeueNummer();
+                String modul = geraet.getNeuesFunkModel();
+                if (nummer != null && !nummer.trim().isEmpty() && modul != null && !modul.isEmpty()) {
+                    anzahl.merge(modul, 1, Integer::sum);
+                }
+            }
+            List<FunkModel> module = Dict.getInstance().getFunkModels().stream()
+                    .sorted(Comparator.comparingInt((FunkModel m) -> anzahl.getOrDefault(m.getId(), 0))
+                            .reversed().thenComparing(FunkModel::getBezeichnung, String.CASE_INSENSITIVE_ORDER))
+                    .collect(Collectors.toList());
+            spNewFunkModelAdapter = new ArrayAdapter<FunkModel>(mActivity, android.R.layout.simple_spinner_item, module) {
+                @Override
+                public View getDropDownView(int position, View recycled, ViewGroup parent) {
+                    TextView row = (TextView) super.getDropDownView(position, recycled, parent);
+                    FunkModel modul = getItem(position);
+                    int count = anzahl.getOrDefault(modul.getId(), 0);
+                    row.setText(modul.getBezeichnung() + " (" + count + ")");
+                    row.setTypeface(null, count > 0 ? Typeface.BOLD : Typeface.NORMAL);
+                    row.setTextColor(row.getContext().getColor(count > 0 ? R.color.ui_accent : R.color.home_text));
+                    return row;
+                }
+            };
+            spNewFunkModelAdapter.setDropDownViewResource(R.layout.list_item_zaehlermodell);
             getSpNewFunkModel().setAdapter(spNewFunkModelAdapter);
+            getSpNewFunkModel().setSelection(spNewFunkModelAdapter.getPosition(Dict.getInstance().getFunkModel("X")));
         }
         if (getSpAustauschgrund() != null) {
             spAustauschGrundAdapter = new ArrayAdapter<FunkCheck_Austauschgrund>(mActivity, android.R.layout.simple_spinner_item, Dict.getInstance().getFunkAustauschGrunds());
@@ -255,7 +280,6 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
 
 
         if (getTvNewNummer() != null) getTvNewNummer().setText(getBasemodel().getNeueNummer());
-        if (fotoNummerAnzeige != null) fotoNummerAnzeige.setText(fotoNummer(getBasemodel().getNeueNummer()));
         getTvNewNummer().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -269,7 +293,6 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (fotoNummerAnzeige != null) fotoNummerAnzeige.setText(fotoNummer(s.toString()));
                 if (!s.toString().equals("") &&  getSpAustauschgrund() != null && getSpAustauschgrund().getSelectedItemPosition() == 0) {
                     getSpAustauschgrund().setSelection(
                             spAustauschGrundAdapter.getPosition(Dict.getInstance().getFunkAustauschGrund("STA"))

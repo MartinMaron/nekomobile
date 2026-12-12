@@ -144,26 +144,19 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
                         filename = filename + "@_PHOTO";
                     }
 
-                    String neueNummer = getBasemodel().getNeueNummer();
-                    String nummer = fotoNummer(neueNummer);
-                    if (hatNeueFotoNummer(neueNummer)) {
-                        String funkNummer = getBasemodel().getNeueFunkNummer();
-                        if (funkNummer != null && !funkNummer.trim().isEmpty()) nummer = funkNummer.trim();
-                        filename += "@NEU@" + nummer + "@";
-                    } else {
-                        filename += "@ALT@" + nummer + "@";
-                    }
-                    // ID
-                    if (getBasemodel().getTodo().getNutzer() != null){
-                        filename = filename  +  getBasemodel().getTodo().getNutzer().getLiegenschaft().getBud_guid()+ "@";
-                    }else {
-                        filename = filename  +  getBasemodel().getTodo().getLiegenschaft().getBud_guid()+ "@";
-                    }
-                    // ID
-                    if (!getBasemodel().getNekoId().equals("")){
-                        filename = filename  +  getBasemodel().getNekoId()+ "@";
-                    }
-                    PhotoHandler.getInstance().openCameraIntent(relativePath,filename,getActivity());
+                    String alt = getBasemodel().getNummer();
+                    String neu = getBasemodel().getNeueNummer();
+                    String funk = getBasemodel().getNeueFunkNummer();
+                    alt = alt == null ? "" : alt.trim();
+                    neu = neu == null ? "" : neu.trim();
+                    String suffix = getBasemodel().getTodo().getNutzer() != null
+                            ? getBasemodel().getTodo().getNutzer().getLiegenschaft().getBud_guid() + "@"
+                            : getBasemodel().getTodo().getLiegenschaft().getBud_guid() + "@";
+                    if (!getBasemodel().getNekoId().equals("")) suffix += getBasemodel().getNekoId() + "@";
+                    String altDatei = filename + "@ALT@" + alt + "@" + suffix;
+                    String neuDatei = neu.isEmpty() ? null : filename + "@NEU@"
+                            + (funk == null || funk.trim().isEmpty() ? neu : funk.trim()) + "@" + suffix;
+                    PhotoHandler.getInstance().openMeterCamera(relativePath, altDatei, neuDatei, alt, neu, getActivity());
                 }
 
             });
@@ -232,16 +225,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
 
     }
 
-
-    protected boolean hatNeueFotoNummer(String neueNummer) {
-        return neueNummer != null && !neueNummer.trim().isEmpty();
-    }
-
-    protected String fotoNummer(String neueNummer) {
-        if (hatNeueFotoNummer(neueNummer)) return neueNummer.trim();
-        String alteNummer = getBasemodel().getNummer();
-        return alteNummer == null ? "" : alteNummer.trim();
-    }
 
     protected void loadData(){
 

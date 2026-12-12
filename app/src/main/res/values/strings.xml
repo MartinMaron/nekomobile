@@ -69,4 +69,5 @@
     <string name="model_picker_title">Zählermodell auswählen</string>
     <string name="model_filter_empty">Keine passenden Modelle. Tippe auf einen aktiven Filter, um ihn zu entfernen.</string>
     <string name="meter_photo">Zähler fotografieren</string>
+    <string name="funkmodul_auswaehlen">Funkmodul auswählen</string>
 </resources>
