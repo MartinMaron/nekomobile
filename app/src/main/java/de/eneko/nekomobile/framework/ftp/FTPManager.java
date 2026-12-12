@@ -16,85 +16,84 @@ import de.eneko.nekomobile.MainActivity;
 public class FTPManager {
     public static final int STATUS_ONLY = 1;
     public static final int FINISHED = 2;
-    private static final String DEFAULT_HOST = "eneko.zapto.org";
-    private static final int REQUEST_FTP_STORAGE = 4104;
+    static final String DEFAULT_HOST = "eneko.zapto.org";
+    static final int REQUESTED = 3;
     private final String employee;
 
     public String getNekomobilePath() {
         return employee + "/nekomobile";
     }
 
-    private int port = 21;
+    static final int DEFAULT_PORT = 21;
     private final MainActivity activity;
-    private Runnable pendingTransfer;
-    private Handler pendingHandler;
-    private String pendingPermission;
+    private final FtpTransferHistory history;
+    private boolean requestingStorage;
 
     private static final java.util.concurrent.Executor TRANSFERS =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
-    private enum Action { DOWNLOAD, UPLOAD, PHOTOS }
+    public enum Action {
+        DOWNLOAD("Download", 4104, Manifest.permission.WRITE_EXTERNAL_STORAGE),
+        UPLOAD("Datei-Upload", 4105, Manifest.permission.READ_EXTERNAL_STORAGE),
+        PHOTOS("Bild-Upload", 4106, Manifest.permission.WRITE_EXTERNAL_STORAGE);
 
-    public FTPManager(MainActivity mainActivity) {
+        final String label;
+        final int requestCode;
+        final String permission;
+
+        Action(String label, int requestCode, String permission) {
+            this.label = label;
+            this.requestCode = requestCode;
+            this.permission = permission;
+        }
+    }
+
+    public FTPManager(MainActivity mainActivity, FtpTransferHistory history) {
+        this.history = history;
         activity = mainActivity;
         employee = EmployeeSettings.getName(mainActivity);
     }
 
-    public void uploadTestFile(String name, String subdirectory, File source) throws IOException {
+    public String uploadTestFile(String name, String subdirectory, File source) throws IOException {
         CredentialStore credentials = CredentialStore.ftp(activity);
-        new FtpFileUploader().upload(DEFAULT_HOST,
-                port, credentials.user, credentials.password, "/" + getNekomobilePath() + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
+        return new FtpFileUploader().upload(DEFAULT_HOST,
+                DEFAULT_PORT, credentials.user, credentials.password, "/" + getNekomobilePath() + (subdirectory.isEmpty() ? "" : "/" + subdirectory), name, source);
     }
 
     public File downloadTestFile(String name, File directory) throws IOException {
         CredentialStore credentials = CredentialStore.ftp(activity);
         return new FtpFileDownloader().download(DEFAULT_HOST,
-                port, credentials.user, credentials.password, "/" + getNekomobilePath(), name, directory);
+                DEFAULT_PORT, credentials.user, credentials.password, "/" + getNekomobilePath(), name, directory);
     }
 
-    public void download(Handler handler) {
-        start(Action.DOWNLOAD, handler);
-    }
-
-    public void upload(Handler handler) {
-        start(Action.UPLOAD, handler);
-    }
-
-    public void uploadFiles(Handler handler) {
-        start(Action.PHOTOS, handler);
-    }
-
-    private void start(Action action, Handler handler) {
-        Runnable transfer = () -> TRANSFERS.execute(() -> sync(action, DEFAULT_HOST, handler));
-        String permission = action == Action.UPLOAD ? Manifest.permission.READ_EXTERNAL_STORAGE
-                : Manifest.permission.WRITE_EXTERNAL_STORAGE;
-        if (activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
-            handler.obtainMessage(STATUS_ONLY, "FTP-Abgleich angefordert …").sendToTarget();
-            transfer.run();
-        } else if (pendingTransfer == null) {
-            handler.obtainMessage(STATUS_ONLY, "Warte auf Speicherfreigabe …").sendToTarget();
-            pendingTransfer = transfer;
-            pendingHandler = handler;
-            pendingPermission = permission;
-            activity.requestPermissions(new String[]{permission}, REQUEST_FTP_STORAGE);
+    public void start(Action action) {
+        Handler handler = history.handlerFor(action);
+        if (activity.checkSelfPermission(action.permission) == PackageManager.PERMISSION_GRANTED) {
+            handler.obtainMessage(REQUESTED, "FTP-Abgleich angefordert …").sendToTarget();
+            TRANSFERS.execute(() -> sync(action, DEFAULT_HOST, handler));
+        } else if (!requestingStorage) {
+            requestingStorage = true;
+            handler.obtainMessage(REQUESTED, "Warte auf Speicherfreigabe …").sendToTarget();
+            activity.requestPermissions(new String[]{action.permission}, action.requestCode);
         }
     }
 
     public void onPermissionResult(int requestCode) {
-        if (requestCode != REQUEST_FTP_STORAGE || pendingTransfer == null) return;
-        Runnable transfer = pendingTransfer;
-        Handler handler = pendingHandler;
-        pendingTransfer = null;
-        pendingHandler = null;
-        if (activity.checkSelfPermission(pendingPermission) == PackageManager.PERMISSION_GRANTED) {
-            transfer.run();
-        } else {
-            handler.obtainMessage(FINISHED, "Speicherzugriff für den FTP-Abgleich erforderlich.").sendToTarget();
+        for (Action action : Action.values()) {
+            if (requestCode != action.requestCode) continue;
+            requestingStorage = false;
+            Handler handler = history.handlerFor(action);
+            if (activity.checkSelfPermission(action.permission) == PackageManager.PERMISSION_GRANTED) {
+                TRANSFERS.execute(() -> sync(action, DEFAULT_HOST, handler));
+            } else {
+                handler.obtainMessage(FINISHED, "Speicherzugriff für den FTP-Abgleich erforderlich.").sendToTarget();
+            }
+            return;
         }
     }
 
     private void sync(Action action, String host, Handler handler) {
-        String operation = action == Action.DOWNLOAD ? "Download" : action == Action.PHOTOS ? "Bild-Upload" : "Datei-Upload";
+        String operation = action.label;
         handler.obtainMessage(STATUS_ONLY, operation + " gestartet").sendToTarget();
         CredentialStore credentials;
         try {
@@ -103,7 +102,7 @@ public class FTPManager {
             handler.obtainMessage(FINISHED, ex.getMessage()).sendToTarget();
             return;
         }
-        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, port, credentials.user, credentials.password,
+        FtpProductionSync batch = new FtpProductionSync(new FtpTransferSession(host, DEFAULT_PORT, credentials.user, credentials.password,
                 phase -> handler.obtainMessage(STATUS_ONLY, operation + " · " + phase).sendToTarget()),
                 message -> handler.obtainMessage(0, message).sendToTarget(),
                 message -> handler.obtainMessage(STATUS_ONLY, message).sendToTarget());

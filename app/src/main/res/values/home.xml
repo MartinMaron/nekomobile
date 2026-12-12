@@ -1,11 +1,35 @@
 <resources>
-    <string name="home_btCmdGetRoutes">Touren öffnen</string>
+    <string name="home_btCmdGetRoutes">Routen öffnen</string>
     <string name="home_btCmdFtpDownload">Dateien herunterladen</string>
     <string name="home_btCmdFtpUpload">Dateien hochladen</string>
     <string name="home_btCmdFtpPhotoUpload">Bilder hochladen</string>
-    <string name="home_btCmdArchiviere">Daten archivieren</string>
+    <string name="home_btCmdArchiviere">Dateien archivieren</string>
+    <string name="home_archive_confirm">Alle Dateien archivieren?</string>
+    <string name="home_archive_explanation">Nach dem Archivieren sind die Dateien in der App nicht mehr sichtbar.</string>
+    <string name="home_archive_action">Archivieren</string>
     <string name="home_transfers">Datenaustausch</string>
+    <string name="ftp_archive_title">FTP-Bildarchiv</string>
+    <string name="ftp_archive_search">Liegenschaftsadresse suchen</string>
+    <string name="ftp_archive_retry">Erneut versuchen</string>
+    <string name="ftp_archive_loading_folders">Ordner werden geladen …</string>
+    <string name="ftp_archive_loading_photo">Foto wird geladen …</string>
+    <string name="ftp_archive_no_addresses">Keine Adressordner vorhanden.</string>
+    <string name="ftp_archive_no_match">Keine passende Adresse gefunden.</string>
+    <string name="ftp_archive_empty">Dieser Ordner enthält keine Bilder oder Unterordner.</string>
+    <string name="ftp_archive_folder">Ordner · %1$s</string>
+    <string name="ftp_archive_decode_error">Dieses Bild lässt sich nicht anzeigen.</string>
+    <string name="ftp_archive_error">FTP-Bildarchiv: %1$s</string>
     <string name="home_employee">Mitarbeiter: %1$s</string>
+    <style name="HomeTransferResult">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/home_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
     <style name="HomeAction" parent="Widget.AppCompat.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

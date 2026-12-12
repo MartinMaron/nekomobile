@@ -4,15 +4,17 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.support.v4.content.FileProvider;
 import android.util.Log;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 
 public class PhotoHandler {
@@ -88,46 +90,43 @@ public class PhotoHandler {
         photofiles.clear();
     }
 
-    public File saveBitmapToFile(File file){
+    public File saveBitmapToFile(File file) {
+        File resized = null;
+        Bitmap bitmap = null;
         try {
-
-            // BitmapFactory options to downsize the image
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            o.inSampleSize = 6;
-            // factor of downsizing the image
-
-            FileInputStream inputStream = new FileInputStream(file);
-            //Bitmap selectedBitmap = null;
-            BitmapFactory.decodeStream(inputStream, null, o);
-            inputStream.close();
-
-            // The new size we want to scale to
-            final int REQUIRED_SIZE=100;
-
-            // Find the correct scale value. It should be the power of 2.
-            int scale = 1;
-            while(o.outWidth / scale / 2 >= REQUIRED_SIZE &&
-                    o.outHeight / scale / 2 >= REQUIRED_SIZE) {
-                scale *= 2;
+            long modified = file.lastModified();
+            long length = file.length();
+            String orientation = new ExifInterface(file.getPath()).getAttribute(ExifInterface.TAG_ORIENTATION);
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getPath(), bounds);
+            int sample = 1;
+            while (bounds.outWidth / sample / 2 >= 100 && bounds.outHeight / sample / 2 >= 100) {
+                sample *= 2;
             }
-
-            BitmapFactory.Options o2 = new BitmapFactory.Options();
-            o2.inSampleSize = scale;
-            inputStream = new FileInputStream(file);
-
-            Bitmap selectedBitmap = BitmapFactory.decodeStream(inputStream, null, o2);
-            inputStream.close();
-
-            // here i override the original image file
-            file.createNewFile();
-            FileOutputStream outputStream = new FileOutputStream(file);
-
-            selectedBitmap.compress(Bitmap.CompressFormat.JPEG, 100 , outputStream);
-
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            bitmap = BitmapFactory.decodeFile(file.getPath(), options);
+            if (bitmap == null) return null;
+            resized = File.createTempFile("nekomobile-", ".part", file.getParentFile());
+            try (FileOutputStream stream = new FileOutputStream(resized)) {
+                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)) return null;
+            }
+            if (orientation != null) {
+                ExifInterface output = new ExifInterface(resized.getPath());
+                output.setAttribute(ExifInterface.TAG_ORIENTATION, orientation);
+                output.saveAttributes();
+            }
+            if (!file.isFile() || file.lastModified() != modified || file.length() != length) return null;
+            Files.move(resized.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
             return file;
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Foto konnte nicht verkleinert werden", e);
             return null;
+        } finally {
+            if (bitmap != null) bitmap.recycle();
+            if (resized != null) resized.delete();
         }
     }
 

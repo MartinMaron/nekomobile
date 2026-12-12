@@ -25,6 +25,7 @@
         android:drawSelectorOnTop="false"
         android:fastScrollAlwaysVisible="true"
         android:fastScrollEnabled="true"
+        android:verticalScrollbarPosition="left"
         android:scrollbarAlwaysDrawVerticalTrack="true"
         android:transcriptMode="normal"
         tlv:expanded_height="64dp"

@@ -1,7 +1,7 @@
 <resources>
-    <string name="tour_list_title">Touren</string>
+    <string name="tour_list_title">Routen</string>
     <string name="tour_back">Zurück</string>
-    <string name="tour_list_empty">Keine Touren vorhanden.</string>
+    <string name="tour_list_empty">Keine Routen vorhanden.</string>
     <string name="tour_unknown_date">unbekannt</string>
     <string name="tour_read_errors">Fehler beim Einlesen</string>
     <string name="tour_created">Erstellt am %1$s</string>

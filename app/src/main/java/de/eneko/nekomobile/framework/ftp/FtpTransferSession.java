@@ -11,7 +11,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 
-final class FtpTransferSession {
+class FtpTransferSession {
     private static final int TIMEOUT_MS = 15000;
 
     enum DirectoryMode { EXISTING, CREATE_IF_MISSING }
@@ -81,7 +81,19 @@ final class FtpTransferSession {
                     break;
                 }
             }
-            client.connect(server, port);
+            try {
+                client.connect(server, port);
+            } catch (SocketTimeoutException firstTimeout) {
+                // In dieser Phase wurden noch keine Dateioperationen angefordert.
+                client.disconnect();
+                status.accept("FTP-Server antwortet nicht. Zweiter Verbindungsversuch …");
+                try {
+                    client.connect(server, port);
+                } catch (IOException retryFailure) {
+                    retryFailure.addSuppressed(firstTimeout);
+                    throw retryFailure;
+                }
+            }
             check(client, FTPReply.isPositiveCompletion(client.getReplyCode()));
             step = "Anmeldung";
             status.accept("Melde am FTP-Server an …");

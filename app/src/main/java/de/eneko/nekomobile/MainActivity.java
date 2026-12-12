@@ -1,7 +1,6 @@
 package de.eneko.nekomobile;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -12,9 +11,7 @@ import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.Message;
 import android.support.design.widget.NavigationView;
-import android.support.v4.content.ContextCompat;
 import android.support.v4.view.GravityCompat;
 import android.support.v4.widget.DrawerLayout;
 import android.support.v7.app.ActionBarDrawerToggle;
@@ -42,9 +39,11 @@ import de.eneko.nekomobile.framework.ftp.PublicDownloads;
 
 import java.io.IOException;
 
+import de.eneko.nekomobile.activities.FtpPhotoArchiveActivity;
 import de.eneko.nekomobile.controllers.Dict;
 import de.eneko.nekomobile.controllers.FileHandler;
 import de.eneko.nekomobile.framework.ftp.FTPManager;
+import de.eneko.nekomobile.framework.ftp.FtpTransferHistory;
 import de.eneko.nekomobile.listener.MainActivityOnClickListener;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -59,11 +58,12 @@ public class MainActivity extends AppCompatActivity
     private static final String TAG = MainActivity.class.getName();
     HandlerThread handlerThread = null;
     Handler requestHandler = null;
-    private Handler ftpStatus;
-    private SharedPreferences transferHistory;
+    private FtpTransferHistory transferHistory;
+    private TextView downloadResult;
+    private TextView uploadResult;
+    private TextView photoResult;
     private TextView transferStatus;
     private View transferProgress;
-    private static final String PROCESS_SESSION = java.util.UUID.randomUUID().toString();
     private final SharedPreferences.OnSharedPreferenceChangeListener statusListener =
             (preferences, key) -> refreshTransferStatus();
 
@@ -118,81 +118,23 @@ public class MainActivity extends AppCompatActivity
         requestHandler = new Handler(handlerThread.getLooper());
         transferProgress = findViewById(R.id.homeTransferProgress);
         transferStatus = findViewById(R.id.homeTransferStatus);
-        transferHistory = getSharedPreferences("ftp_status_" + employee, MODE_PRIVATE);
-        transferHistory.registerOnSharedPreferenceChangeListener(statusListener);
+        downloadResult = findViewById(R.id.homeDownloadResult);
+        uploadResult = findViewById(R.id.homeUploadResult);
+        photoResult = findViewById(R.id.homePhotoResult);
+        transferHistory = new FtpTransferHistory(this, employee);
+        transferHistory.listen(statusListener);
         refreshTransferStatus();
-        ftpStatus = new Handler(getMainLooper()){
-            @Override
-            public void handleMessage(Message msg) {
-                String time = android.text.format.DateFormat.getTimeFormat(MainActivity.this)
-                        .format(new java.util.Date());
-                SharedPreferences.Editor status = transferHistory.edit();
-                if (msg.what == FTPManager.FINISHED) {
-                    status.remove("session").remove("current_message")
-                            .putString("last_message", msg.obj + " · " + time);
-                } else {
-                    status.putString("session", PROCESS_SESSION).putString("current_message", (String) msg.obj);
-                }
-                status.apply();
-            }
-        };
 
-        Button btCmdFtpDownload = findViewById(R.id.btCmdFtpDownload);
-        btCmdFtpDownload.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
+        findViewById(R.id.btCmdFtpDownload).setOnClickListener(v ->
+                FileHandler.getInstance().getFTPManager().start(FTPManager.Action.DOWNLOAD));
+        findViewById(R.id.btCmdFtpUpload).setOnClickListener(v ->
+                FileHandler.getInstance().getFTPManager().start(FTPManager.Action.UPLOAD));
+        findViewById(R.id.btCmdFtpPhotoUpload).setOnClickListener(v ->
+                FileHandler.getInstance().getFTPManager().start(FTPManager.Action.PHOTOS));
 
-                FileHandler.getInstance().getFTPManager().download(ftpStatus);
-            }
-        });
+        findViewById(R.id.btFtpArchive).setOnClickListener(v ->
+                startActivity(new Intent(this, FtpPhotoArchiveActivity.class)));
 
-
-        Button btCmdFtpUpload = findViewById(R.id.btCmdFtpUpload);
-        btCmdFtpUpload.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                FileHandler.getInstance().getFTPManager().upload(ftpStatus);
-            }
-
-        });
-
-        Button btCmdFtpUploadPhotos = findViewById(R.id.btCmdFtpPhotoUpload);
-        btCmdFtpUploadPhotos.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                FileHandler.getInstance().getFTPManager().uploadFiles(ftpStatus);
-            }
-
-        });
-
-        Button btCmdArchiviere = findViewById(R.id.btCmdArchiviere);
-        btCmdArchiviere.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(view.getContext(),R.style.AlertDialogTheme);
-                AlertDialog dialog = builder.setNegativeButton("Nein", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                    }
-                }).setPositiveButton("Ja", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        FileHandler.getInstance().archiveAllFiles();
-                    }
-                }).create();
-
-                //2. now setup to change color of the button
-                dialog.setOnShowListener( new DialogInterface.OnShowListener() {
-                    @Override
-                    public void onShow(DialogInterface arg0) {
-                        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(getBaseContext(), R.color.black));
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(getBaseContext(), R.color.black));
-                    }
-                });
-                dialog.setTitle("Sollen alle Daten archiviert werden? Die Daten sind dann nicht mehr sichtbar");
-                dialog.show();
-            };
-        });
         //registerNetworkCallback();
 
         initializeHlptas();
@@ -200,22 +142,28 @@ public class MainActivity extends AppCompatActivity
 
 
     private void refreshTransferStatus() {
-        boolean busy = PROCESS_SESSION.equals(transferHistory.getString("session", null));
-        transferProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        String message = transferHistory.getString(busy ? "current_message" : "last_message", "");
-        transferStatus.setText(message);
-        transferStatus.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
+        String progress = transferHistory.progress();
+        transferProgress.setVisibility(progress.isEmpty() ? View.GONE : View.VISIBLE);
+        showStatus(transferStatus, progress);
+        showStatus(downloadResult, transferHistory.result(FTPManager.Action.DOWNLOAD));
+        showStatus(uploadResult, transferHistory.result(FTPManager.Action.UPLOAD));
+        showStatus(photoResult, transferHistory.result(FTPManager.Action.PHOTOS));
+    }
+
+    private void showStatus(TextView view, String message) {
+        if (!android.text.TextUtils.equals(message, view.getText())) view.setText(message);
+        view.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void initializeHlptas(){
-        FileHandler.getInstance().setFTPManager(new FTPManager(this));
+        FileHandler.getInstance().setFTPManager(new FTPManager(this, transferHistory));
         Dict.getInstance().initializeHelpers(this);
     }
 
 
     @Override
     protected void onDestroy() {
-        transferHistory.unregisterOnSharedPreferenceChangeListener(statusListener);
+        transferHistory.stopListening(statusListener);
         handlerThread.quitSafely();
         super.onDestroy();
     }
@@ -308,10 +256,10 @@ public class MainActivity extends AppCompatActivity
                         if (in == null) throw new IOException(getString(R.string.ftp_upload_unreadable));
                         Files.copy(in, source.toPath(), StandardCopyOption.REPLACE_EXISTING);
                     }
-                    ftp.uploadTestFile(name, folder, source);
+                    String warning = ftp.uploadTestFile(name, folder, source);
                     String target = ftp.getNekomobilePath() + (folder.isEmpty() ? "" : "/" + folder);
-                    showUploadResult(getString(R.string.ftp_upload_result, target,
-                            name, source.length()));
+                    String result = getString(R.string.ftp_upload_result, target, name, source.length());
+                    showUploadResult(warning == null ? result : result + "\nHinweis: " + warning);
                 } finally {
                     source.delete();
                 }
@@ -416,30 +364,23 @@ public class MainActivity extends AppCompatActivity
         return super.onOptionsItemSelected(item);
     }
 
-    @SuppressWarnings("StatementWithEmptyBody")
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-        // Handle navigation view item clicks here.
-        int id = item.getItemId();
-
-        if (id == R.id.nav_camera) {
-            // Handle the camera action
-        } else if (id == R.id.nav_gallery) {
-
-        } else if (id == R.id.nav_slideshow) {
-
-        } else if (id == R.id.nav_manage) {
-
-        } else if (id == R.id.nav_share) {
-
-        } else if (id == R.id.nav_send) {
-
-
-
-        }
-
         DrawerLayout drawer = findViewById(R.id.drawer_layout);
         drawer.closeDrawer(GravityCompat.START);
+        if (item.getItemId() == R.id.nav_archive_files) {
+            confirmArchiveFiles();
+        }
         return true;
+    }
+
+    private void confirmArchiveFiles() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.home_archive_confirm)
+                .setMessage(R.string.home_archive_explanation)
+                .setNegativeButton(R.string.btCancel, null)
+                .setPositiveButton(R.string.home_archive_action,
+                        (ignored, which) -> FileHandler.getInstance().archiveAllFiles())
+                .show();
     }
 }

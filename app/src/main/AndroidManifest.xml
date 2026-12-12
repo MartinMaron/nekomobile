@@ -54,6 +54,10 @@
         <activity android:name=".activities.detail.Messgeraete.MessgaeretBewertungActivity"
             android:screenOrientation="portrait"
             />
+        <activity android:name=".activities.FtpPhotoArchiveActivity"
+            android:exported="false"
+            android:label="@string/ftp_archive_title"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
         <activity android:name=".activities.PictureViewActivity"
             android:screenOrientation="portrait"
             />

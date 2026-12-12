@@ -91,8 +91,8 @@ public class FileHandler
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (Exception e) {
-            Toast.makeText(sourceActivity, "Tour konnte nicht gespeichert werden: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            Log.e(TAG, "Tour speichern", e);
+            Toast.makeText(sourceActivity, "Route konnte nicht gespeichert werden: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Route speichern", e);
             return false;
         } finally {
             if (temporary != null && temporary.exists()) temporary.delete();
@@ -111,7 +111,7 @@ public class FileHandler
             files = null;
         }
         if (files == null) {
-            errors.add(dir.getAbsolutePath() + " – Tourenordner nicht lesbar.");
+            errors.add(dir.getAbsolutePath() + " – Routenordner nicht lesbar.");
             return errors;
         }
 
@@ -129,7 +129,7 @@ public class FileHandler
                     reason = "Ungültiges XML" + (line > 0 ? " in Zeile " + line : "") + ".";
                 }
                 errors.add(file.getName() + " – " + (reason == null ? "Datei nicht lesbar." : reason));
-                Log.w(TAG, "Tourdatei nicht gelesen: " + file.getName(), ex);
+                Log.w(TAG, "Routendatei nicht gelesen: " + file.getName(), ex);
             }
         }
         return errors;
@@ -146,11 +146,11 @@ public class FileHandler
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             Element element = builder.parse(input).getDocumentElement();
             if (!"route".equalsIgnoreCase(element.getTagName())) {
-                throw new java.io.IOException("Das XML enthält keine Tour.");
+                throw new java.io.IOException("Das XML enthält keine Route.");
             }
             Route route = new Route();
             route.updateRouteFromXmlElement(element, true);
-            if (route.getDatum() == null) throw new java.io.IOException("Tourdatum fehlt oder ist ungültig.");
+            if (route.getDatum() == null) throw new java.io.IOException("Routendatum fehlt oder ist ungültig.");
             route.setAndroidFileName(file.getName());
             return route;
         }

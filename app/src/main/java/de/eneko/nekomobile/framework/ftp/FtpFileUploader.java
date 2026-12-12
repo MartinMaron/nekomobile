@@ -9,17 +9,14 @@ import java.io.IOException;
 import java.util.UUID;
 
 public final class FtpFileUploader {
-    public void upload(String host, int port, String user, String password, String directory,
+    public String upload(String host, int port, String user, String password, String directory,
                        String filename, File source) throws IOException {
-        FtpTransferSession.transfer(host, port, user, password, directory, filename,
-                FtpTransferSession.DirectoryMode.CREATE_IF_MISSING, client -> {
-            upload(client, filename, source);
-            return null;
-        });
+        return FtpTransferSession.transfer(host, port, user, password, directory, filename,
+                FtpTransferSession.DirectoryMode.CREATE_IF_MISSING, client -> upload(client, filename, source));
     }
 
-    private static void publish(FTPClient client, String temporary, String filename, boolean exists) throws IOException {
-        if (client.rename(temporary, filename)) return;
+    private static String publish(FTPClient client, String temporary, String filename, boolean exists) throws IOException {
+        if (client.rename(temporary, filename)) return null;
         // IIS rejects RNTO when the destination already exists.
         if (!exists || client.getReplyCode() != 550) {
             FtpTransferSession.check(client, false);
@@ -36,12 +33,19 @@ public final class FtpFileUploader {
             throw new IOException("Ersetzen von " + filename + " (Sicherungsname " + backup + "): "
                     + ex.getMessage(), ex);
         }
-        if (!client.deleteFile(backup)) {
-            throw new IOException(filename + " gespeichert, Sicherung noch vorhanden: " + backup);
+        // Das zweite RNTO hat die Veröffentlichung bereits bestätigt.
+        String reason;
+        try {
+            if (client.deleteFile(backup)) return null;
+            reason = "FTP " + client.getReplyCode();
+        } catch (IOException ex) {
+            reason = ex.getLocalizedMessage();
         }
+        return "Löschen der Serversicherung für " + filename + " nicht bestätigt: " + backup + " (" + reason + ").";
     }
 
-    static void upload(FTPClient client, String filename, File source) throws IOException {
+    /** Liefert nach bestätigtem Upload einen optionalen Hinweis zur Serversicherung. */
+    static String upload(FTPClient client, String filename, File source) throws IOException {
         String temporary = "nekomobile-" + UUID.randomUUID() + ".part";
         boolean published = false;
         try {
@@ -59,12 +63,13 @@ public final class FtpFileUploader {
             }
             if (!verified) throw new IOException("Der Server hat die Dateigröße nicht bestätigt.");
             try {
-                publish(client, temporary, filename, destinationExists);
+                String warning = publish(client, temporary, filename, destinationExists);
+                published = true;
+                return warning;
             } catch (IOException ex) {
                 // A lost rename reply leaves the result unknown. Do not retry the upload.
                 throw new IOException("Speichern als " + filename + ": " + ex.getMessage(), ex);
             }
-            published = true;
         } finally {
             if (!published && client.isConnected()) {
                 try {

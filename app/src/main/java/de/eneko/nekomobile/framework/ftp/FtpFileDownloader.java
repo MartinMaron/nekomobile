@@ -25,6 +25,15 @@ public final class FtpFileDownloader {
         throw new IOException("Datei fehlt: " + filename);
     }
 
+    static void retrieve(FTPClient client, String filename, long size, File target) throws IOException {
+        try (FileOutputStream out = new FileOutputStream(target)) {
+            FtpTransferSession.check(client, client.retrieveFile(filename, out));
+        }
+        if (size >= 0 && target.length() != size) {
+            throw new IOException("Erwartet: " + size + " Bytes, empfangen: " + target.length());
+        }
+    }
+
     static File downloadEntry(FTPClient client, FTPFile selected, File destination, boolean replace) throws IOException {
         String filename = selected.getName();
         File temporary = null;
@@ -33,12 +42,7 @@ public final class FtpFileDownloader {
             Files.createDirectories(destination.toPath());
             temporary = File.createTempFile("download-", ".part", destination);
             step = "Übertragung von " + filename;
-            try (FileOutputStream out = new FileOutputStream(temporary)) {
-                FtpTransferSession.check(client, client.retrieveFile(filename, out));
-            }
-            if (temporary.length() != selected.getSize()) {
-                throw new IOException("Erwartet: " + selected.getSize() + " Bytes, empfangen: " + temporary.length());
-            }
+            retrieve(client, filename, selected.getSize(), temporary);
             step = "Lokales Speichern";
             File result = new File(destination, filename);
             if (replace) {

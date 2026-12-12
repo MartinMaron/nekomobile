@@ -74,4 +74,15 @@
     <string name="webes_parameter_title">WEBES-Grundparameter auswählen</string>
     <string name="webes_front">Frontansicht</string>
     <string name="webes_dimensions">Abmessung</string>
+    <string name="apartment_photos">Fotos der Wohnung</string>
+    <string name="gallery_loading">Fotos werden geladen …</string>
+    <string name="gallery_empty">Für diese Wohnung sind keine Fotos im Bilderordner.</string>
+    <string name="gallery_unavailable">Der Bilderordner lässt sich nicht lesen.</string>
+    <string name="gallery_photo_label">Foto %1$d · %2$s</string>
+    <string name="gallery_open_photo">%1$s. Großansicht öffnen</string>
+    <string name="gallery_rotate">90° drehen</string>
+    <string name="gallery_close">Schließen</string>
+    <string name="gallery_delete">Löschen</string>
+    <string name="gallery_confirm_delete">Dieses Foto vom Gerät löschen?</string>
+    <string name="gallery_change_failed">Änderung fehlgeschlagen. %1$s</string>
 </resources>

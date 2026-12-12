@@ -2,13 +2,23 @@ package de.eneko.nekomobile.framework.ftp;
 
 import de.eneko.nekomobile.GlobalConst;
 
+import com.google.common.hash.HashCode;
+import com.google.common.hash.Hashing;
+import com.google.common.hash.HashingOutputStream;
+import com.google.common.io.ByteStreams;
+
+import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
 import java.util.Date;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -21,6 +31,9 @@ final class FtpProductionSync {
     private final Consumer<String> currentFile;
     private int transferred;
     private int archived;
+    private int identical;
+    private int cleanupWarnings;
+    private String lastCleanupWarning;
 
     FtpProductionSync(FtpTransferSession session, Consumer<String> progress) {
         this(session, progress, ignored -> {});
@@ -33,7 +46,11 @@ final class FtpProductionSync {
     }
 
     String summary() {
-        return transferred + " Datei(en) übertragen, " + archived + " archiviert.";
+        String counts = transferred + " Datei(en) übertragen, " + archived + " archiviert.";
+        if (identical > 0) counts += " Identisch übersprungen: " + identical + ".";
+        if (cleanupWarnings == 0) return counts;
+        return counts + "\n" + (cleanupWarnings == 1 ? "Hinweis: " : cleanupWarnings + " Hinweise, zuletzt: ")
+                + lastCleanupWarning;
     }
 
     void download(String remote, File local) throws IOException {
@@ -87,6 +104,7 @@ final class FtpProductionSync {
         if (!local.exists()) return;
         File[] files = local.listFiles(File::isFile);
         if (files == null) throw new IOException("Ordner nicht lesbar: " + local);
+        Map<String, Deque<Upload>> folders = new LinkedHashMap<>();
         for (File file : files) {
             String name = file.getName();
             if (GlobalConst.isRetiredTransferFile(name)) continue;
@@ -105,26 +123,69 @@ final class FtpProductionSync {
                 target = parts[1];
             }
             FtpUploadDirectory.validatePart(target);
-            String filename = target;
-            String uploaded = session.inDirectory(directory, FtpTransferSession.DirectoryMode.CREATE_IF_MISSING,
-                    client -> {
-                        currentFile.accept("Prüfe Zieldatei " + filename + " …");
-                        String match = null;
-                        for (FTPFile entry : FtpTransferSession.listFiles(client)) {
-                            if (!entry.isFile() || !entry.getName().contains(filename)) continue;
-                            if (entry.getName().contains(DONE) || match != null) return null;
-                            match = entry.getName();
-                        }
-                        String destination = match == null ? filename : match;
-                        FtpUploadDirectory.validatePart(destination);
-                        currentFile.accept("Upload: " + destination);
-                        FtpFileUploader.upload(client, destination, file);
-                        return destination;
-                    });
-            if (uploaded == null) continue;
+            folders.computeIfAbsent(directory, key -> new ArrayDeque<>()).add(new Upload(file, target, photo));
+        }
+        for (Map.Entry<String, Deque<Upload>> folder : folders.entrySet()) {
+            Deque<Upload> pending = folder.getValue();
+            session.inDirectory(folder.getKey(), FtpTransferSession.DirectoryMode.CREATE_IF_MISSING, client -> {
+                // Bei einem Wechsel des Datenmodus bleiben bestätigte Dateien aus der Warteschlange.
+                while (!pending.isEmpty()) {
+                    uploadFile(client, pending.getFirst());
+                    pending.removeFirst();
+                }
+                return null;
+            });
+        }
+    }
+
+    private void uploadFile(FTPClient client, Upload upload) throws IOException {
+        currentFile.accept("Prüfe Zieldatei " + upload.name + " …");
+        FTPFile match = null;
+        for (FTPFile entry : FtpTransferSession.listFiles(client)) {
+            if (!entry.isFile() || !entry.getName().contains(upload.name)) continue;
+            if (entry.getName().contains(DONE) || match != null) return;
+            match = entry;
+        }
+        String destination = match == null ? upload.name : match.getName();
+        FtpUploadDirectory.validatePart(destination);
+        boolean same = false;
+        if (match != null && match.getSize() == upload.file.length()) {
+            currentFile.accept("Vergleiche Inhalt: " + destination);
+            same = sameContent(client, destination, upload.file);
+        }
+        if (same) {
+            identical++;
+            progress.accept("Identisch übersprungen: " + destination);
+        } else {
+            currentFile.accept("Upload: " + destination);
+            String warning = FtpFileUploader.upload(client, destination, upload.file);
+            if (warning != null) {
+                cleanupWarnings++;
+                lastCleanupWarning = warning;
+            }
             transferred++;
-            progress.accept("Hochgeladen: " + uploaded);
-            if (photo) Files.delete(file.toPath());
+            progress.accept("Hochgeladen: " + destination);
+        }
+        if (upload.photo) Files.delete(upload.file.toPath());
+    }
+
+    private static boolean sameContent(FTPClient client, String destination, File local) throws IOException {
+        try (HashingOutputStream remote = new HashingOutputStream(Hashing.sha256(), ByteStreams.nullOutputStream())) {
+            FtpTransferSession.check(client, client.retrieveFile(destination, remote));
+            HashCode localHash = com.google.common.io.Files.asByteSource(local).hash(Hashing.sha256());
+            return localHash.equals(remote.hash());
+        }
+    }
+
+    private static final class Upload {
+        final File file;
+        final String name;
+        final boolean photo;
+
+        Upload(File file, String name, boolean photo) {
+            this.file = file;
+            this.name = name;
+            this.photo = photo;
         }
     }
 
