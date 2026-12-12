@@ -5,4 +5,5 @@
     <color name="home_secondary">#486279</color>
     <color name="home_primary">#164D77</color>
     <color name="home_line">#CDD9E2</color>
+    <color name="ui_accent">#175786</color>
 </resources>

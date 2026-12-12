@@ -57,7 +57,7 @@ public class LiegenschaftListActivity extends ListActivity implements AdapterVie
         //aktuelle Liegenschaft in der Navigation speichern
         CurrentObjectNavigation.getInstance().setLiegenschaft((Liegenschaft) getAdapterCurrent().getItem(i));
 
-        if(!CurrentObjectNavigation.getInstance().getLiegenschaft().getBemerkung().equals("")){
+        if (isLongClick && !CurrentObjectNavigation.getInstance().getLiegenschaft().getBemerkung().equals("")) {
             Toast toast= Toast.makeText(getApplicationContext(),
                     CurrentObjectNavigation.getInstance().getLiegenschaft().getBemerkung(), Toast.LENGTH_LONG);
             toast.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL, 0, 400);

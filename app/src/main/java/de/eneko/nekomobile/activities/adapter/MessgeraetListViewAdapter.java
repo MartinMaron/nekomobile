@@ -80,8 +80,6 @@ public class MessgeraetListViewAdapter extends ArrayAdapter<Messgeraet> implemen
 
         if (vhType == ViewHolderType.WORK) {
             if(viewHolder.getTvOrt() != null) {viewHolder.getTvOrt().setVisibility(View.GONE);}
-            if(viewHolder.getTvSontexNeueFunknummer() != null) {viewHolder.getTvSontexNeueFunknummer().setVisibility(View.GONE);}
-            if(viewHolder.getTvSontexRssi() != null) {viewHolder.getTvSontexRssi().setVisibility(View.GONE);}
         }
 
         if (vhType == ViewHolderType.SONEXA) {
@@ -102,9 +100,7 @@ public class MessgeraetListViewAdapter extends ArrayAdapter<Messgeraet> implemen
            viewHolder.getTvStichtag().setVisibility(View.GONE);
            viewHolder.getIvDetail().setVisibility(View.GONE);
            viewHolder.getIvStatus().setVisibility(View.GONE);
-           viewHolder.getTvOrt().setVisibility(View.GONE);
-           viewHolder.getTvSontexNeueFunknummer().setVisibility(View.GONE);
-           viewHolder.getTvSontexRssi().setVisibility(View.GONE);
+           if (viewHolder.getTvOrt() != null) viewHolder.getTvOrt().setVisibility(View.GONE);
         }
 
         if (vhType == ViewHolderType.INFO_WITH_NAME) {
@@ -114,9 +110,7 @@ public class MessgeraetListViewAdapter extends ArrayAdapter<Messgeraet> implemen
             viewHolder.getTvStichtag().setVisibility(View.GONE);
             viewHolder.getIvDetail().setVisibility(View.GONE);
             viewHolder.getIvStatus().setVisibility(View.GONE);
-            viewHolder.getTvOrt().setVisibility(View.GONE);
-            viewHolder.getTvSontexNeueFunknummer().setVisibility(View.GONE);
-            viewHolder.getTvSontexRssi().setVisibility(View.GONE);
+            if (viewHolder.getTvOrt() != null) viewHolder.getTvOrt().setVisibility(View.GONE);
 
             if (obj.getTodo().getNutzer() != null ) { viewHolder.getTvLetzterWert().setText(obj.getTodo().getNutzer().getBaseModel().getDisplay());}else {viewHolder.getTvLetzterWert().setText("DDD");}
         }

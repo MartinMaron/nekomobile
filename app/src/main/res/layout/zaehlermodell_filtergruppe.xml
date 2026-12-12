@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="4dp">
+    <TextView android:id="@+id/filterTitel"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/home_secondary" android:textStyle="bold" />
+    <android.support.design.chip.ChipGroup
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/filterBadges"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="4dp"
+        app:chipSpacingVertical="3dp"
+        app:singleLine="false" />
+</LinearLayout>

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
+        android:background="@color/home_surface"
     xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNummer"
         android:layout_width="match_parent"
         android:layout_height="@dimen/dp_faktor_8"
@@ -14,6 +16,7 @@
         android:textStyle="bold" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbPrevStan"
         android:layout_width="match_parent"
         android:layout_height="@dimen/dp_faktor_8"
@@ -25,16 +28,21 @@
         android:textStyle="bold" />
 
     <TextView
+        android:textColor="@color/home_text"
         android:id="@+id/lbAktuell"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_faktor_8"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_8"
         android:layout_below="@id/lbPrevStan"
         android:gravity="center"
         android:text="Aktuell"
+        android:textStyle="bold"
         android:textAlignment="gravity"
-        android:textSize="@dimen/sp_faktor_10" />
+        android:textSize="@dimen/sp_faktor_11" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etInputAktuell"
         android:layout_width="match_parent"
         android:layout_height="@dimen/dp_faktor_20"
@@ -48,15 +56,20 @@
         android:textStyle="bold" />
 
     <TextView
+        android:textColor="@color/home_text"
         android:id="@+id/lbStichtag"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_faktor_8"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_8"
         android:layout_below="@id/etInputAktuell"
         android:gravity="center"
         android:text="Stichtag"
+        android:textStyle="bold"
         android:textAlignment="gravity"
-        android:textSize="@dimen/sp_faktor_10" />
+        android:textSize="@dimen/sp_faktor_11" />
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etInputStichtag"
         android:layout_width="match_parent"
         android:layout_height="@dimen/dp_faktor_20"

@@ -23,7 +23,6 @@ import de.eneko.nekomobile.beans.Messgeraet;
 import de.eneko.nekomobile.beans.hlpta.Webes_Grundparameter;
 import de.eneko.nekomobile.controllers.CurrentObjectNavigation;
 import de.eneko.nekomobile.controllers.Dict;
-import de.eneko.nekomobile.controllers.MessgeraeteConroller;
 import de.eneko.nekomobile.controllers.PhotoHandler;
 
 public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
@@ -34,7 +33,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
     public final static Integer BT_BARCODE_NEW_NUMMER = 1002;
     public final static Integer BT_BARCODE_NEW_FUNKMODEL = 1003;
     public final static Integer BT_BARCODE_NEW_FUNKNUMMER = 1004;
-    public final static Integer BT_SPEAKER = 1005;
 
 
     /*
@@ -81,7 +79,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
     private CheckBox cbDefekt = null;
     private TextView lbBemerkung = null;
     private EditText etBemerkung = null;
-    private ImageView ivSpechToText = null;
     private TextView lbUnDoneGrund = null;
     private AutoCompleteTextView acUnDoneGrund = null;
     private TextView lbStartwert = null;
@@ -89,8 +86,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
     private TextView lbProcente = null;
     private EditText tvProcente = null;
     private TextView tvOrt = null;
-    private TextView tvSontexNeueFunknummer = null;
-    private TextView tvSontexRssi = null;
 
 
     public MessgeraetBaseViewHolder(View pView, MessgeraetModel pBean) {
@@ -132,8 +127,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
         setLbDisplayBewertungHKArt(findViewById(R.id.lbDisplayBewertungHKArt));
         setLbDisplayBesonderheiten(findViewById(R.id.lbDisplayBesonderheiten));
         setTvOrt(findViewById(R.id.tvOrt));
-        setTvSontexNeueFunknummer(findViewById(R.id.tvSontexNeueFunknummer));
-        setTvSontexRssi(findViewById(R.id.tvSontexRssi));
 
         if(getIvPhoto() != null) {
             getIvPhoto().setOnClickListener(new View.OnClickListener() {
@@ -151,19 +144,14 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
                         filename = filename + "@_PHOTO";
                     }
 
-                    //ist das Photo von ursprünglichen Zähler oder von neu getauschten
-                    if (!getBasemodel().getNeueNummer().equals("")){
-                        filename = filename + "@NEU@";
-                        // nach welchen Zählernumern soll in neuen zähler gesucht werden
-                        if (!getBasemodel().getNeueFunkNummer().trim().equals("")){
-                            filename = filename  + getBasemodel().getNeueFunkNummer().trim()+ "@";
-                        }else if (!getBasemodel().getNeueNummer().trim().equals("")){
-                            filename = filename  + getBasemodel().getNeueNummer().trim()+ "@";
-                        }
-                    }else{
-                        filename = filename + "@ALT@";
-                        filename = filename  + getBasemodel().getNummer().trim()+ "@";
-
+                    String neueNummer = getBasemodel().getNeueNummer();
+                    String nummer = fotoNummer(neueNummer);
+                    if (hatNeueFotoNummer(neueNummer)) {
+                        String funkNummer = getBasemodel().getNeueFunkNummer();
+                        if (funkNummer != null && !funkNummer.trim().isEmpty()) nummer = funkNummer.trim();
+                        filename += "@NEU@" + nummer + "@";
+                    } else {
+                        filename += "@ALT@" + nummer + "@";
                     }
                     // ID
                     if (getBasemodel().getTodo().getNutzer() != null){
@@ -186,33 +174,13 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
             if(getLbAktuell() != null) getLbAktuell().setText("Aktuell: " + new SimpleDateFormat(GlobalConst.dayMonthDateFormat).format(Calendar.getInstance().getTime()));
         }
         if(getLbStichtag() != null && getBasemodel().getStichtagsdatum() != null) getLbStichtag().setText("Stichtag: " + new SimpleDateFormat(GlobalConst.dayMonthDateFormat).format(getBasemodel().getStichtagsdatum()));
-        if(getTvAktuell() != null ){
-            getTvAktuell().setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    setDataToModel();
-                    CurrentObjectNavigation.getInstance().setMessgeraet(getBean());
-                    if (MessgeraeteConroller.getInstance().getEingabeArt() == MessgeraeteConroller.EingabeArt.SPRACHE) {
-                        showInputDialog(); // startSpracheingabe(REQUEST_BT_AKTUELL);
-                    } else {
-                        showInputDialog();
-                    }
-                }
-            });
+        if (getTvAktuell() != null) {
+            getTvAktuell().setOnClickListener(v -> showInputDialog(R.id.etInputAktuell));
         }
-        if(getTvAktuell() != null ) {
-            getTvStichtag().setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    setDataToModel();
-                    CurrentObjectNavigation.getInstance().setMessgeraet(getBean());
-                    if (MessgeraeteConroller.getInstance().getEingabeArt() == MessgeraeteConroller.EingabeArt.SPRACHE) {
-                        showInputDialog(); //startSpracheingabe(REQUEST_BT_STICHTAG);
-                    } else {
-                        showInputDialog();
-                    }
-                }
-            });
+        if (getTvStichtag() != null) {
+            boolean editable = getBasemodel().allowsStichtagInput();
+            getTvStichtag().setOnClickListener(editable ? v -> showInputDialog(R.id.etInputStichtag) : null);
+            getTvStichtag().setClickable(editable);
         }
              if(getLbDisplayBewertung() != null) {
             getLbDisplayBewertung().setText(getBasemodel().getDisplayBewertung());
@@ -222,12 +190,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
             }
         }
 
-        if(getTvSontexRssi() != null ) getTvSontexRssi().setText(getBean().getSonexaRSSI().toString());
-        if(getTvSontexNeueFunknummer() != null )
-        {
-            if (!getBean().getNeueFunkNummer().equals("")) getTvSontexNeueFunknummer().setText(getBean().getNeueFunkNummer());
-            if (!getBean().getNeueNummer().equals("")) getTvSontexNeueFunknummer().setText(getBean().getNeueNummer());
-        }
         if(getTvOrt() != null ) {
             if (getBean().getTodo().getNutzer() != null)
             {
@@ -271,13 +233,25 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
     }
 
 
+    protected boolean hatNeueFotoNummer(String neueNummer) {
+        return neueNummer != null && !neueNummer.trim().isEmpty();
+    }
+
+    protected String fotoNummer(String neueNummer) {
+        if (hatNeueFotoNummer(neueNummer)) return neueNummer.trim();
+        String alteNummer = getBasemodel().getNummer();
+        return alteNummer == null ? "" : alteNummer.trim();
+    }
+
     protected void loadData(){
 
     }
 
     protected abstract void createLayout();
 
-    public void showInputDialog(){
+    private void showInputDialog(int inputFieldId) {
+        setDataToModel();
+        CurrentObjectNavigation.getInstance().setMessgeraet(getBean());
         new InputDialogClass(getActivity(), getBasemodel()){
             @Override
             public void OnDialogSubmit(double pValueAktuell, double pValueStichtag) {
@@ -286,7 +260,7 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
                 getBasemodel().save();
                 loadData();
             }
-        }.show();
+        }.show(inputFieldId);
     }
 
 
@@ -568,13 +542,6 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
         this.etBemerkung = etBemerkung;
     }
 
-    public ImageView getIvSpechToText() {
-        return ivSpechToText;
-    }
-
-    public void setIvSpechToText(ImageView ivSpechToText) {
-        this.ivSpechToText = ivSpechToText;
-    }
 
     public TextView getLbAustauschGrund() {
         return lbAustauschGrund;
@@ -675,20 +642,8 @@ public abstract class MessgeraetBaseViewHolder extends BaseViewHolder {
         this.tvOrt = tvOrt;
     }
 
-    public TextView getTvSontexNeueFunknummer() {
-        return tvSontexNeueFunknummer;
-    }
 
-    public void setTvSontexNeueFunknummer(TextView tvSontexNeueFunknummer) {
-        this.tvSontexNeueFunknummer = tvSontexNeueFunknummer;
-    }
 
-    public TextView getTvSontexRssi() {
-        return tvSontexRssi;
-    }
 
-    public void setTvSontexRssi(TextView tvSontexRssi) {
-        this.tvSontexRssi = tvSontexRssi;
-    }
     // endregion properties
 }

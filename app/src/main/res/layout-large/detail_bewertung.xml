@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+        android:background="@color/home_canvas" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,11 +11,13 @@
         android:id="@+id/lbGrundparameter"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:text="@string/grundparameter"/>
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etGrundparameter"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
@@ -31,17 +34,18 @@
         android:id="@+id/lbReihenanordnung"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_toRightOf="@id/lbGrundparameter"
         android:visibility="invisible"
         android:text="@string/Reihenanordnung" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvReihenanordnung"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:visibility="invisible"
         android:layout_below="@id/lbReihenanordnung"
@@ -53,17 +57,18 @@
         android:id="@+id/lbBewertungsfaktor01"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:visibility="invisible"
         android:layout_below="@id/etGrundparameter"
         android:text="@string/WebesBauhöhe"/>
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor01"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor01"
         android:completionThreshold="1"
@@ -76,7 +81,7 @@
         android:id="@+id/lbBewertungsfaktor02"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/etGrundparameter"
         android:layout_toRightOf="@id/lbBewertungsfaktor01"
@@ -84,10 +89,11 @@
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor02"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor02"
         android:layout_toRightOf="@id/lbBewertungsfaktor01"
@@ -101,17 +107,18 @@
         android:id="@+id/lbBewertungsfaktor03"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor01"
         android:visibility="invisible"
         android:text="@string/WebesBaulaenge" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor03"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor03"
         android:completionThreshold="1"
@@ -124,7 +131,7 @@
         android:id="@+id/lbBewertungsfaktor04"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:visibility="invisible"
         android:layout_below="@id/actvBewertungsfaktor02"
@@ -132,10 +139,11 @@
         android:text="@string/WebesBautiefe" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor04"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor03"
         android:layout_toRightOf="@id/lbBewertungsfaktor03"
@@ -150,17 +158,18 @@
         android:id="@+id/lbBewertungsfaktor05"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:visibility="invisible"
         android:layout_below="@id/actvBewertungsfaktor03"
         android:text="@string/WebesGliederbaulaenge" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor05"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor05"
         android:completionThreshold="1"
@@ -173,7 +182,7 @@
         android:id="@+id/lbBewertungsfaktor06"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor04"
         android:layout_toRightOf="@id/lbBewertungsfaktor05"
@@ -181,10 +190,11 @@
         android:text="@string/WebesNabendurchmesser" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor06"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor05"
         android:layout_toRightOf="@id/lbBewertungsfaktor05"
@@ -198,17 +208,18 @@
         android:id="@+id/lbBewertungsfaktor07"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor05"
         android:text="@string/WebesSaeulendicke"
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor07"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor07"
         android:completionThreshold="1"
@@ -221,7 +232,7 @@
         android:id="@+id/lbBewertungsfaktor08"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor06"
         android:layout_toRightOf="@id/lbBewertungsfaktor07"
@@ -229,10 +240,11 @@
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor08"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor07"
         android:layout_toRightOf="@id/lbBewertungsfaktor07"
@@ -246,17 +258,18 @@
         android:id="@+id/lbBewertungsfaktor09"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor07"
         android:text="@string/WebesGliederzahl"
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor09"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor09"
         android:completionThreshold="1"
@@ -269,7 +282,7 @@
         android:id="@+id/lbBewertungsfaktor10"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor08"
         android:layout_toRightOf="@id/lbBewertungsfaktor09"
@@ -277,10 +290,11 @@
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor10"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor09"
         android:layout_toRightOf="@id/lbBewertungsfaktor09"
@@ -293,17 +307,18 @@
         android:id="@+id/lbBewertungsfaktor11"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor09"
         android:text="@string/WebesGliederbaulaenge"
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/actvBewertungsfaktor11"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor11"
         android:completionThreshold="1"
@@ -316,7 +331,7 @@
         android:id="@+id/lbBewertungsfaktor12"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/dark_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_08"
         android:layout_below="@id/actvBewertungsfaktor10"
         android:layout_toRightOf="@id/lbBewertungsfaktor11"
@@ -324,10 +339,11 @@
         android:visibility="invisible" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/etBewertungsfaktor12"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12"
         android:layout_below="@id/lbBewertungsfaktor11"
         android:layout_toRightOf="@id/lbBewertungsfaktor11"

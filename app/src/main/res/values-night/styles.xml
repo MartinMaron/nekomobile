@@ -1,5 +1,7 @@
 <resources>
     <style name="FtpTestDialog" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">#90CAF9</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
     </style>
+    <style name="NekoThemeBase" parent="Theme.AppCompat" />
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Dark" />
 </resources>

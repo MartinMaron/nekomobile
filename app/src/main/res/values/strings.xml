@@ -66,4 +66,7 @@
     <string name="ftp_upload_running">Lade %1$s hoch …</string>
     <string name="ftp_upload_result">Hochgeladen: /%1$s/%2$s (%3$d Bytes).</string>
     <string name="ftp_upload_unreadable">Die ausgewählte Datei konnte nicht gelesen werden.</string>
+    <string name="model_picker_title">Zählermodell auswählen</string>
+    <string name="model_filter_empty">Keine passenden Modelle. Tippe auf einen aktiven Filter, um ihn zu entfernen.</string>
+    <string name="meter_photo">Zähler fotografieren</string>
 </resources>

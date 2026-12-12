@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+        android:background="@color/home_canvas" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,6 +8,7 @@
     android:padding="@dimen/dp_faktor_2">
 
     <TextView
+        android:textColor="@color/home_text"
         android:id="@+id/tvModel"
         android:layout_width="@dimen/dp_faktor_160"
         android:layout_height="@dimen/dp_faktor_12"
@@ -15,6 +17,7 @@
         android:textAlignment="gravity" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNummer"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_8"
@@ -23,6 +26,8 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/tvNummer"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
@@ -33,6 +38,7 @@
         android:textSize="@dimen/sp_faktor_12" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbRaum"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_8"
@@ -42,6 +48,8 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/actvRaum"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
@@ -58,7 +66,7 @@
         android:layout_height="@dimen/dp_faktor_8"
         android:layout_below="@id/tvNummer"
         android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
+        android:textColor="@color/ui_accent"
         android:textSize="@dimen/sp_faktor_08" />
 
 
@@ -68,7 +76,7 @@
         android:layout_height="@dimen/dp_faktor_8"
         android:layout_below="@id/tvLetzterWert"
         android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
+        android:textColor="@color/ui_accent"
         android:textSize="@dimen/sp_faktor_08" />
     <TextView
         android:id="@+id/lbStichtag"
@@ -77,7 +85,7 @@
         android:layout_below="@id/tvLetzterWert"
         android:layout_toRightOf="@id/tvAktuell"
         android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
+        android:textColor="@color/ui_accent"
         android:textSize="@dimen/sp_faktor_08" />
     <TextView
         android:id="@+id/tvAktuell"
@@ -89,7 +97,7 @@
         android:gravity="center_vertical"
         android:textAlignment="gravity"
         android:contentDescription="@string/empty"
-        android:textColor="@color/dark_slate_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_12" />
     <TextView
         android:id="@+id/tvStichtag"
@@ -102,7 +110,7 @@
         android:gravity="center_vertical"
         android:textAlignment="gravity"
         android:contentDescription="@string/empty"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12" />
 
 
@@ -114,7 +122,7 @@
         android:layout_below="@id/tvAktuell"
         android:contentDescription="@string/empty"
         android:text="@string/Startwert"
-        android:textColor="@color/navy"
+        android:textColor="@color/ui_accent"
         android:textSize="@dimen/sp_faktor_08" />
 
     <TextView
@@ -125,9 +133,10 @@
         android:layout_toRightOf="@id/lbStartwert"
         android:contentDescription="@string/empty"
         android:text="@string/Procente"
-        android:textColor="@color/navy"
+        android:textColor="@color/ui_accent"
         android:textSize="@dimen/sp_faktor_08" />
     <EditText
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/tvStartwert"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
@@ -138,9 +147,10 @@
         android:gravity="center_vertical"
         android:textAlignment="gravity"
         android:contentDescription="@string/empty"
-        android:textColor="@color/dark_slate_gray"
+        android:textColor="@color/home_secondary"
         android:textSize="@dimen/sp_faktor_12" />
     <EditText
+        android:textColorHint="@color/home_secondary"
         android:id="@+id/tvProcente"
         android:layout_width="@dimen/dp_faktor_80"
         android:layout_height="@dimen/dp_faktor_12"
@@ -152,9 +162,10 @@
         android:gravity="center_vertical"
         android:textAlignment="gravity"
         android:contentDescription="@string/empty"
-        android:textColor="@color/black"
+        android:textColor="@color/home_text"
         android:textSize="@dimen/sp_faktor_12" />
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNewModel"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -162,7 +173,7 @@
         android:text="@string/neuerZaehler"
         android:textSize="@dimen/sp_faktor_08" />
 
-    <Spinner
+    <de.eneko.nekomobile.ZaehlerModellSpinner
         android:id="@+id/spNewModel"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_12"
@@ -180,6 +191,7 @@
         app:srcCompat="@drawable/icon_barcode" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbAustauschgrund"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -199,6 +211,7 @@
 
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNewNummer"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -207,6 +220,8 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etNewNummer"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_12"
@@ -225,6 +240,7 @@
         app:srcCompat="@drawable/icon_barcode" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNewFunkModel"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -251,6 +267,7 @@
         app:srcCompat="@drawable/icon_barcode" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNewFunkNummer"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -259,6 +276,8 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etNewFunkNummer"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_12"
@@ -277,6 +296,7 @@
         app:srcCompat="@drawable/icon_barcode" />
 
     <CheckBox
+        android:textColor="@color/home_text"
         android:id="@+id/cbDefekt"
         android:layout_width="@dimen/dp_faktor_40"
         android:layout_height="wrap_content"
@@ -286,6 +306,7 @@
         android:paddingLeft="@dimen/dp_faktor_2"
         android:text="@string/defekt" />
      <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbBemerkung"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -294,8 +315,11 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etBemerkung"
-        android:layout_width="@dimen/dp_faktor_140"
+        android:layout_width="match_parent"
+        android:layout_toStartOf="@+id/ivPhoto"
         android:layout_height="match_parent"
         android:layout_below="@id/lbBemerkung"
         android:gravity="start"
@@ -305,6 +329,7 @@
         android:textSize="@dimen/sp_faktor_12" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbUnDoneGrund"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_8"
@@ -313,6 +338,8 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/acUnDoneGrund"
         android:layout_width="@dimen/dp_faktor_140"
         android:layout_height="@dimen/dp_faktor_12"
@@ -321,20 +348,27 @@
         android:ems="10"
         android:textSize="@dimen/sp_faktor_12" />
     <ImageView
-        android:id="@+id/ivSpechToText"
-        android:layout_width="@dimen/dp_faktor_14"
-        android:layout_height="@dimen/dp_faktor_20"
-        android:layout_below="@+id/lbBemerkung"
-        android:layout_toRightOf="@id/etBemerkung"
-        app:srcCompat="@drawable/icon_speaker" />
-
-    <ImageView
         android:id="@+id/ivPhoto"
         android:layout_width="@dimen/dp_faktor_14"
-        android:layout_height="@dimen/dp_faktor_20"
-        android:layout_below="@id/tvProcente"
-        android:layout_toRightOf="@id/acUnDoneGrund"
+        android:layout_height="48dp"
+        android:layout_toRightOf="@id/lbBemerkung"
+        android:layout_below="@id/lbBemerkung"
+        android:contentDescription="@string/meter_photo"
         app:srcCompat="@drawable/icon_camera" />
+
+    <TextView
+        android:id="@+id/tvFotoNummer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignStart="@id/ivPhoto"
+        android:layout_alignParentEnd="true"
+        android:layout_below="@id/ivPhoto"
+        android:gravity="start"
+        android:textColor="@color/home_text"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+
 
     <ImageButton
         android:id="@+id/ibBewertung"

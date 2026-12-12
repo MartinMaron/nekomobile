@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+        android:background="@color/meter_list_canvas" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -30,12 +31,16 @@
         android:text="@string/empty" />
 
     <ListView
+        android:clipToPadding="false"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingStart="8dp"
         android:id="@+id/listView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/btShowStandard"
-        android:divider="@color/black"
-        android:dividerHeight="@dimen/dp_faktor_1"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="12dp"
         android:choiceMode="singleChoice" />
 
     c

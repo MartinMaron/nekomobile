@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+        android:background="@color/home_canvas" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,15 +8,18 @@
     android:padding="@dimen/dp_faktor_2">
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbModel"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:gravity="bottom|left"
         android:text="@string/rwm_detail_lb_model"
         android:textAlignment="gravity"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <CheckBox
+        android:textColor="@color/home_text"
         android:id="@+id/cbDatenAufnahmeFremd"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="wrap_content"
@@ -37,14 +41,18 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNummer"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:layout_below="@id/spModel"
         android:text="@string/rwm_detail_lb_nummer"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/tvNummer"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_10"
@@ -57,14 +65,18 @@
 
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbRaum"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:layout_below="@id/tvNummer"
         android:text="@string/rwm_detail_lb_raum"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <AutoCompleteTextView
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/actvRaum"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_10"
@@ -82,14 +94,18 @@
         app:srcCompat="@drawable/icon_barcode" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbBemerkung"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:layout_below="@id/actvRaum"
         android:text="@string/rwm_detail_lb_Bemerkung"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etBemerkung"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_20"
@@ -108,14 +124,16 @@
         app:srcCompat="@drawable/icon_speaker" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbAustauschgrund"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:layout_below="@id/etBemerkung"
         android:gravity="bottom|left"
         android:text="@string/rwm_detail_lb_Austauschgrund"
         android:textAlignment="gravity"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <Spinner
         android:id="@+id/spAustauschgrund"
@@ -129,14 +147,18 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbNewNummer"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:layout_below="@id/spAustauschgrund"
         android:text="@string/rwm_detail_lb_NewNummer"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/tvNewNummer"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_10"

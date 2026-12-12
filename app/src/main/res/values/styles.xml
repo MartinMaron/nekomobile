@@ -1,15 +1,20 @@
 <resources>
 
     <style name="FtpTestDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
-        <item name="android:colorAccent">#005A8C</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
     </style>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+    <style name="NekoThemeBase" parent="Theme.AppCompat.Light.DarkActionBar" />
+    <style name="AppTheme" parent="NekoThemeBase">
+        <item name="colorPrimary">@color/home_primary</item>
+        <item name="colorPrimaryDark">@color/home_primary</item>
+        <item name="colorAccent">@color/ui_accent</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:windowBackground">@color/home_canvas</item>
+        <item name="android:colorBackground">@color/home_canvas</item>
+        <item name="colorControlNormal">@color/home_secondary</item>
+        <item name="colorControlActivated">@color/ui_accent</item>
+        <item name="android:alertDialogTheme">@style/FtpTestDialog</item>
     </style>
 
     <style name="AppTheme.NoActionBar">
@@ -27,11 +32,11 @@
     </style>
 
     <style name="NegativeButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">#f00</item>
+        <item name="android:textColor">@color/ui_accent</item>
     </style>
 
     <style name="PositiveButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">#00f</item>
+        <item name="android:textColor">@color/ui_accent</item>
     </style>
 
 </resources>

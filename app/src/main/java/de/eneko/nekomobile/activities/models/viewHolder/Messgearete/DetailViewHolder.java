@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.speech.RecognizerIntent;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.Editable;
@@ -20,13 +19,12 @@ import android.widget.Toast;
 import com.google.android.gms.vision.barcode.Barcode;
 import com.notbytes.barcode_reader.BarcodeReaderActivity;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 import de.eneko.nekomobile.R;
+import de.eneko.nekomobile.ZaehlerModellSpinner;
 import de.eneko.nekomobile.activities.detail.Messgeraete.MessgaeretAustauschActivity;
 import de.eneko.nekomobile.activities.models.MessgeraetModel;
 import de.eneko.nekomobile.beans.hlpta.FunkCheck_Austauschgrund;
@@ -40,6 +38,7 @@ import de.eneko.nekomobile.framework.BarcodeHelper;
 import de.eneko.nekomobile.framework.FormatHelper;
 
 public class DetailViewHolder extends MessgeraetBaseViewHolder {
+    private TextView fotoNummerAnzeige;
     protected ArrayAdapter<ZaehlerModel> spNewModelAdapter = null;
     protected ArrayAdapter<FunkModel> spNewFunkModelAdapter = null;
     protected ArrayAdapter<FunkCheck_Austauschgrund> spAustauschGrundAdapter = null;
@@ -80,7 +79,8 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
         setCbDefekt(getActivity().findViewById(R.id.cbDefekt));
         setLbBemerkung(getActivity().findViewById(R.id.lbBemerkung));
         setEtBemerkung(getActivity().findViewById(R.id.etBemerkung));
-        setIvSpechToText(getActivity().findViewById(R.id.ivSpechToText));
+        fotoNummerAnzeige = getActivity().findViewById(R.id.tvFotoNummer);
+        if (fotoNummerAnzeige != null) fotoNummerAnzeige.setOnClickListener(v -> getIvPhoto().performClick());
 
         setLbStartwert(getActivity().findViewById(R.id.lbStartwert));
         setLbProcente(getActivity().findViewById(R.id.lbProcente));
@@ -112,37 +112,12 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
                     ) {
                 @Override
                 public View getDropDownView(final int position, View convertView, ViewGroup parent) {
-                    if (convertView == null) {
-                        convertView = new TextView(mActivity);
-                    }
-                    ZaehlerModel obj = getItem(position);
-                    TextView item = (TextView) convertView;
-                    item.setTextSize(18);
-                    item.setBackgroundResource(R.drawable.textview_border);
-                    item.setPadding(10,5,10,5);
-                    if(obj.isUse() > 0 && !obj.getBezeichnung().equals("empty")){
-                        item.setText(obj.getBezeichnung() + " (" + obj.isUse() + ")");
-                        int text_color = mActivity.getResources().getColor(R.color.blue,getActivity().getTheme());
-                        item.setTextColor(text_color);
-                        item.setTextSize(24);
-                        item.setTypeface(null, Typeface.BOLD);
-                    }else{
-                        item.setText(obj.getBezeichnung());
-                        int text_color = mActivity.getResources().getColor(R.color.black,getActivity().getTheme());
-                        item.setTextSize(18);
-                        item.setTextColor(text_color);
-                        item.setTypeface(null, Typeface.NORMAL);
-                    }
-
-                    final TextView finalItem = item;
-                    item.post(new Runnable() {
-                        @Override
-                        public void run() {
-
-                            finalItem.setSingleLine(false);
-                            finalItem.setTextSize(22);
-                        }
-                    });
+                    TextView item = (TextView) super.getDropDownView(position, convertView, parent);
+                    ZaehlerModel model = getItem(position);
+                    boolean used = model.isUse() > 0 && !"empty".equals(model.getBezeichnung());
+                    item.setText(used ? model.getBezeichnung() + " (" + model.isUse() + ")" : model.getBezeichnung());
+                    item.setTypeface(null, used ? Typeface.BOLD : Typeface.NORMAL);
+                    item.setTextColor(item.getContext().getColor(used ? R.color.ui_accent : R.color.home_text));
                     return item;
                 }
 
@@ -162,7 +137,8 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
                     return convertView;
                 }
             };
-            spNewModelAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spNewModelAdapter.setDropDownViewResource(R.layout.list_item_zaehlermodell);
+            ((ZaehlerModellSpinner) getSpNewModel()).setGeraeteart(getBasemodel().getBean().getArt());
             getSpNewModel().setAdapter(spNewModelAdapter);
         }
         if (getSpNewFunkModel() != null) {
@@ -206,19 +182,6 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
                 save();
                 Intent launchIntent = BarcodeReaderActivity.getLaunchIntent(v.getContext(), true, false);
                 mActivity.startActivityForResult(launchIntent, BT_BARCODE_NEW_FUNKNUMMER);
-            }
-        });
-        getIvSpechToText().setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                save();
-                Intent launchIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                launchIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                launchIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.GERMAN);
-
-                if (launchIntent.resolveActivity(mActivity.getPackageManager()) != null) {
-                    mActivity.startActivityForResult(launchIntent, BT_SPEAKER);
-                }
             }
         });
        loadData();
@@ -292,6 +255,7 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
 
 
         if (getTvNewNummer() != null) getTvNewNummer().setText(getBasemodel().getNeueNummer());
+        if (fotoNummerAnzeige != null) fotoNummerAnzeige.setText(fotoNummer(getBasemodel().getNeueNummer()));
         getTvNewNummer().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -305,6 +269,7 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (fotoNummerAnzeige != null) fotoNummerAnzeige.setText(fotoNummer(s.toString()));
                 if (!s.toString().equals("") &&  getSpAustauschgrund() != null && getSpAustauschgrund().getSelectedItemPosition() == 0) {
                     getSpAustauschgrund().setSelection(
                             spAustauschGrundAdapter.getPosition(Dict.getInstance().getFunkAustauschGrund("STA"))
@@ -430,11 +395,6 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
         }
 //
 
-        if (requestCode == BT_SPEAKER && data != null ) {
-            ArrayList<String> result = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            getBasemodel().setBemerkung(! getEtBemerkung().getText().equals("") ? getEtBemerkung().getText() + "\n" + result.get(0): result.get(0));
-            safe = true;
-        }
         if (safe) {
             save();
             CurrentObjectNavigation.getInstance().setMessgeraet(getBasemodel().getBean());
@@ -473,7 +433,7 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
         if(!valueString.equals("")) getBasemodel().setAktuellValue(Double.parseDouble(valueString));
 
         valueString = getTvStichtag().getText().toString().replace(".","").replace(",",".");
-        if(!valueString.equals(""))getBasemodel().setStichtagValue(Double.parseDouble(valueString));
+        if (getBasemodel().allowsStichtagInput() && !valueString.isEmpty()) getBasemodel().setStichtagValue(Double.parseDouble(valueString));
 
      }
 

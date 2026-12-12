@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
+        android:background="@color/home_surface"
     xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -11,6 +12,7 @@
         >
 
         <RadioButton
+        android:textColor="@color/home_text"
             android:id="@+id/rbHKV"
             android:layout_width="match_parent"
             android:layout_height="@dimen/dp_faktor_20"
@@ -20,6 +22,7 @@
             android:text="Heizkostenverteiler" />
 
         <RadioButton
+        android:textColor="@color/home_text"
             android:id="@+id/rbWMZ"
             android:layout_width="match_parent"
             android:layout_height="@dimen/dp_faktor_20"
@@ -29,6 +32,7 @@
             android:text="Wärmezähler" />
 
         <RadioButton
+        android:textColor="@color/home_text"
             android:id="@+id/rbWWZ"
             android:layout_width="match_parent"
             android:layout_height="@dimen/dp_faktor_20"
@@ -38,6 +42,7 @@
             android:text="Warmwasserzähler" />
 
         <RadioButton
+        android:textColor="@color/home_text"
             android:id="@+id/rbKWZ"
             android:layout_width="match_parent"
             android:layout_height="@dimen/dp_faktor_20"

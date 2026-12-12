@@ -142,7 +142,9 @@ public class TouchListView extends ListView {
 
                      View item = (View) getChildAt(itemnum - getFirstVisiblePosition());
 
-                     if (isDraggableRow(item)) {
+                     // Keep the action buttons tappable even when the whole row is a drag handle.
+                     if (isDraggableRow(item) && !hitAction(item, R.id.ivPhoto, x, y)
+                             && !hitAction(item, R.id.ivDetail, x, y)) {
                          mDragPoint = y - item.getTop();
                          View dragger = item.findViewById(grabberId);
                          Rect r = mTempRect;
@@ -182,6 +184,14 @@ public class TouchListView extends ListView {
          }
      }
         return super.onInterceptTouchEvent(ev);
+    }
+
+    private boolean hitAction(View row, int id, int x, int y) {
+        View action = row.findViewById(id);
+        if (action == null || !action.isShown()) return false;
+        action.getDrawingRect(mTempRect);
+        offsetDescendantRectToMyCoords(action, mTempRect);
+        return mTempRect.contains(x, y);
     }
 
     protected boolean isDraggableRow(View view) {

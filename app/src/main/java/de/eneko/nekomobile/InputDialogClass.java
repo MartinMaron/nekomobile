@@ -43,7 +43,7 @@ public class InputDialogClass {
     }
 
 
-    public void show() {
+    public void show(int inputFieldId) {
 
         LayoutInflater inflater = activity.getLayoutInflater();
         alertLayout = inflater.inflate(R.layout.dialog_input_value, null);
@@ -61,7 +61,13 @@ public class InputDialogClass {
         mKeyBoardview.setKeyboard(new Keyboard(alertLayout.getContext(), R.xml.keyboard));
         mCustomKeyboard= new NumberCustomKeyboard(activity, mKeyBoardview);
         mCustomKeyboard.registerEditText(etAktuell);
-        mCustomKeyboard.registerEditText(etStichtag);
+        boolean editStichtag = mMessgeraetModel.allowsStichtagInput();
+        if (editStichtag) {
+            mCustomKeyboard.registerEditText(etStichtag);
+        } else {
+            etStichtag.setVisibility(View.GONE);
+            alertLayout.findViewById(R.id.lbStichtag).setVisibility(View.GONE);
+        }
         activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
 
         alert.setView(alertLayout);
@@ -89,6 +95,10 @@ public class InputDialogClass {
                     Log.e(TAG,"keine convertierung vom Procente: " + etAktuell.getText().toString() + " zu Double möglich");
                 }
 
+                if (!editStichtag) {
+                    OnDialogSubmit(val_akt, mMessgeraetModel.getStichtagValue());
+                    return;
+                }
                 try{
                     val_st = NumberFormat.getInstance(Locale.GERMANY).parse(etStichtag.getText().toString()).doubleValue();
                 }catch (Exception e)
@@ -107,20 +117,11 @@ public class InputDialogClass {
         tvNummer.setBackgroundResource(mMessgeraetModel.getArtColor());
 
 
-        if(mMessgeraetModel.getArt().equals("HKV") || mMessgeraetModel.getArt().equals("WMZ")) {
-            etStichtag.setFocusable(true);
-            etStichtag.setFocusableInTouchMode(true);
-            etStichtag.requestFocus();
-        }else {
-            etAktuell.setFocusable(true);
-            etAktuell.setFocusableInTouchMode(true);
-            etAktuell.requestFocus();
-        }
-
-
-
-
         dialog.show();
+        EditText initialField = editStichtag ? alertLayout.findViewById(inputFieldId) : etAktuell;
+        initialField.requestFocus();
+        initialField.setSelection(initialField.length());
+        mCustomKeyboard.showCustomKeyboard(initialField);
         // Get the alert dialog buttons reference
         Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         Button negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);

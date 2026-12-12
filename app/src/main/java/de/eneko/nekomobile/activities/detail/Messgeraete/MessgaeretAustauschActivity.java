@@ -62,7 +62,7 @@ public class MessgaeretAustauschActivity extends MessgeraetBaseActivity {
                 getBasemodel().setUnDoneGrundGrund(getAcUnDoneGrund().getText().toString());
 
                 String convertedValue = getTvStichtag().getText().toString().replace(" ","");
-                if (InputDialogClass.isDouble(convertedValue)) {
+                if (getBasemodel().allowsStichtagInput() && InputDialogClass.isDouble(convertedValue)) {
                     getBasemodel().setStichtagValue(Double.parseDouble(convertedValue.replace(",",".")));
                 }
                 convertedValue = getTvAktuell().getText().toString().replace(" ","");
