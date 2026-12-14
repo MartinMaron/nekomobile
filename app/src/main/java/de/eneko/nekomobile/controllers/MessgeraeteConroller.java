@@ -10,7 +10,7 @@ package de.eneko.nekomobile.controllers;
 public class MessgeraeteConroller
 {
 
-    public enum GeraeteArt { MANUELL, EXIM, SONTEX}
+    public enum GeraeteArt { MANUELL, SONTEX}
     public enum EingabeArt {TASTATUR,SPRACHE}
 
 

@@ -20,8 +20,11 @@ public class FileFactory {
     }
 
     public File createJpgFile(String relativeNekoPath, String filename) throws IOException {
-        String imageFileName = relativeNekoPath + filename + "_";
-        File storageDir = new File(GlobalConst.PATH_NEKOMOBILE_PICTURES);
+        return createJpgFile(new File(GlobalConst.PATH_NEKOMOBILE_PICTURES), relativeNekoPath + filename);
+    }
+
+    public File createJpgFile(File storageDir, String prefix) throws IOException {
+        String imageFileName = prefix + "_";
         storageDir.mkdirs();
         File file = File.createTempFile(
                 imageFileName,  /* prefix */

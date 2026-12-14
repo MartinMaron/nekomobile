@@ -28,10 +28,17 @@ public class ObjectFactory {
 
     public Messgeraet createNewMessgaeret(ToDo pToDo){
         Messgeraet ret_val = new Messgeraet(pToDo);
+        int next = pToDo.getMessgeraete().size() + 1;
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (Messgeraet device : pToDo.getMessgeraete()) {
+            ids.add(device.getNekoId());
+            ids.add(device.getNummer());
+        }
+        while (ids.contains("new_" + next)) next++;
         pToDo.getMessgeraete().add(ret_val);
         ret_val.setArt(pToDo.getArt().replace("MON_",""));
         ret_val.setNew(true);
-        ret_val.setNekoId("new_" + pToDo.getMessgeraete().size());
+        ret_val.setNekoId("new_" + next);
         ret_val.setNummer(ret_val.getNekoId());
         ret_val.setSortNo(pToDo.getMessgeraete().size());
         ret_val.setStartWert(0.0);

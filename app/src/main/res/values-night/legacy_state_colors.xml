@@ -1,0 +1,13 @@
+<resources>
+    <!-- These existing resource IDs are also used by the status and dialog code. -->
+    <color name="black">@color/home_text</color>
+    <color name="blue">@color/ui_accent</color>
+    <color name="red">@color/property_note</color>
+    <color name="navy">@color/ui_accent</color>
+    <color name="gainsboro">#394B59</color>
+    <color name="_light_green">#244B39</color>
+    <color name="light_blue">#25445B</color>
+    <color name="light_goldenrod_yellow">#534829</color>
+    <color name="light_coral">#583A37</color>
+    <color name="light_slate_gray">#394B59</color>
+</resources>

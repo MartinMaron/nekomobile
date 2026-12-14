@@ -1,0 +1,5 @@
+<resources>
+    <string name="resident_list_title">Nutzerliste</string>
+    <string name="resident_list_empty">Keine Nutzer für diese Auswahl.</string>
+    <string name="resident_attendance">Anwesenheitsstatus ändern</string>
+</resources>

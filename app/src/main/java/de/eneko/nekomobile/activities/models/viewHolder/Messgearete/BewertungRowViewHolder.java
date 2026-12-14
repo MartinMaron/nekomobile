@@ -47,18 +47,21 @@ public class BewertungRowViewHolder extends MessgeraetBaseViewHolder {
                 .collect(Collectors.toList());
 
         if (qSameBewertung.size() > 0) {
+            getTvNutzer1().setVisibility(View.VISIBLE);
             getTvNutzer1().setText(qSameBewertung.get(0).getTodo().getNutzer().getNutzerName()+ ": " + qSameBewertung.get(0).getRaum());
         }else {
             getTvNutzer1().setVisibility(View.GONE);
         }
 
         if (qSameBewertung.size() > 1) {
+            getTvNutzer2().setVisibility(View.VISIBLE);
             getTvNutzer2().setText(qSameBewertung.get(1).getTodo().getNutzer().getNutzerName()+ ": " + qSameBewertung.get(1).getRaum());
         }else {
         getTvNutzer2().setVisibility(View.GONE);
         }
 
         if (qSameBewertung.size() > 2) {
+            getTvNutzer3().setVisibility(View.VISIBLE);
             getTvNutzer3().setText(qSameBewertung.get(2).getTodo().getNutzer().getNutzerName()+ ": " + qSameBewertung.get(2).getRaum());
         }else {
         getTvNutzer3().setVisibility(View.GONE);

@@ -8,21 +8,21 @@
         android:id="@+id/txtvUndone"
         android:layout_width="@dimen/dp_faktor_30"
         android:layout_height="@dimen/dp_faktor_6"
-        android:textColor="@color/blue" />
+        android:textColor="@color/ui_accent" />
 
     <TextView
         android:id="@+id/txtvDone"
         android:layout_width="@dimen/dp_faktor_30"
         android:layout_height="@dimen/dp_faktor_6"
         android:layout_below="@id/txtvUndone"
-        android:textColor="@color/green" />
+        android:textColor="@color/property_complete" />
 
     <TextView
         android:id="@+id/txtvWithError"
         android:layout_width="@dimen/dp_faktor_30"
         android:layout_height="@dimen/dp_faktor_6"
         android:layout_toRightOf="@id/txtvUndone"
-        android:textColor="@color/red" />
+        android:textColor="@color/property_note" />
 
     <TextView
         android:id="@+id/txtvNew"
@@ -30,6 +30,6 @@
         android:layout_height="@dimen/dp_faktor_6"
         android:layout_below="@id/txtvWithError"
         android:layout_toRightOf="@id/txtvDone"
-        android:textColor="@color/gray" />
+        android:textColor="@color/home_secondary" />
 
 </RelativeLayout>

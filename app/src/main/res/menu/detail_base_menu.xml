@@ -4,20 +4,20 @@
 
     <item
         android:id="@+id/menu_item_bewertung"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@android:drawable/ic_menu_manage"
-        android:iconTintMode="add"
         android:title="@string/speichern"
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_item_parametrieren"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_ablesung_sontex_funk"
-        android:iconTintMode="add"
         android:title="@string/speichern"
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_item_save"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_save"
-        android:iconTintMode="add"
         android:title="@string/speichern"
         app:showAsAction="always" />
 

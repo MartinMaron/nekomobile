@@ -19,7 +19,8 @@ import java.util.stream.Collectors;
 
 import org.json.*;
 
-import de.eneko.nekomobile.GlobalConst;
+import de.eneko.nekomobile.CredentialStore;
+import android.widget.Toast;
 import de.eneko.nekomobile.R;
 import de.eneko.nekomobile.activities.list.LiegenschaftListActivity;
 import de.eneko.nekomobile.activities.list.MessgeraetSonexaListActivity;
@@ -71,6 +72,20 @@ public class LiegenschaftActivity extends AppCompatActivity{
     }
 
     public boolean onOptionsItemSelected(MenuItem item) {
+        String authorization = null;
+        if (item.getItemId() == R.id.menu_item_sonexaImport || item.getItemId() == R.id.menu_item_sonexaExport) {
+            try {
+                String token = CredentialStore.read(this).token;
+                if (token.isEmpty()) {
+                    Toast.makeText(this, "Sontex-Token im Hauptmenü unter Zugangsdaten hinterlegen.", Toast.LENGTH_LONG).show();
+                    return true;
+                }
+                authorization = "Bearer " + token;
+            } catch (IOException ex) {
+                Toast.makeText(this, ex.getMessage(), Toast.LENGTH_LONG).show();
+                return true;
+            }
+        }
         switch (item.getItemId()) {
             case R.id.menu_item_save:
                 viewHolder.save();
@@ -84,7 +99,7 @@ public class LiegenschaftActivity extends AppCompatActivity{
                 String url = "https://sonexa.ch/api/measurements/v1.0/project/" + liegenschaft.getSonexaProjectHash() +".json";
                 Request request = new Request.Builder()
                         .url(url)
-                        .header("Authorization", GlobalConst.SONTEX_TOKEN)
+                        .header("Authorization", authorization)
                         .build();
                 client.newCall(request).enqueue(new Callback() {
                     @Override
@@ -170,7 +185,7 @@ public class LiegenschaftActivity extends AppCompatActivity{
 
                 request = new Request.Builder()
                         .url(url)
-                        .header("Authorization", GlobalConst.SONTEX_TOKEN)
+                        .header("Authorization", authorization)
                         .post(body)
                         .build();
                 client.newCall(request).enqueue(new Callback() {

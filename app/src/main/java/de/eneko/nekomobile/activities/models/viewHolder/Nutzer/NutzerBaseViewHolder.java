@@ -65,7 +65,8 @@ public class NutzerBaseViewHolder extends BaseViewHolder {
         getTxtvDescription().setText(getBasemodel().getNutzerName());
         getTxtvNutzerLage().setText(getBasemodel().getWohnungsnummerMitLage());
 
-       if (getTvZwischenablesung() != null) {
+        if (getTvZwischenablesung() != null) {
+            getTvZwischenablesung().setVisibility(View.VISIBLE);
             if (this.getBasemodel().hasZwischenAblesung()) {
                 getTvZwischenablesung().setText("Zwischenablesung bei " + this.getBasemodel().getDisplayZwischenablesung());
             } else {

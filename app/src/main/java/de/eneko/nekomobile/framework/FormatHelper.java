@@ -6,11 +6,14 @@ import java.util.Locale;
 public class FormatHelper {
 
     public static String formatDisplayDouble(Double d){
+        return formatDisplayDouble(d, 3);
+    }
+
+    public static String formatDisplayDouble(Double value, int fractionDigits) {
         NumberFormat formatter = NumberFormat.getInstance(Locale.GERMANY);
-        formatter.setMaximumFractionDigits(3);
-        formatter.setMinimumFractionDigits(3);
-        String ret_val = formatter.format(d);
-        return ret_val;
+        formatter.setMaximumFractionDigits(fractionDigits);
+        formatter.setMinimumFractionDigits(fractionDigits);
+        return formatter.format(value);
     }
 
     public static String formatInputDouble(Double d){

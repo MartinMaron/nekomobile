@@ -2,6 +2,7 @@ package de.eneko.nekomobile.activities.detail.Messgeraete;
 
 import android.content.Intent;
 import android.view.View;
+import android.widget.RelativeLayout;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -131,7 +132,21 @@ public class MessgaeretNeuActivity extends MessgeraetBaseActivity {
                 }
 
                 }
-          }
+
+                getLbProcente().setVisibility(getTvProcente().getVisibility());
+                View letztesWertfeld = getTvProcente().getVisibility() == View.VISIBLE
+                        ? getTvProcente() : getTvStartwert();
+                RelativeLayout.LayoutParams grundLayout =
+                        (RelativeLayout.LayoutParams) getLbUnDoneGrund().getLayoutParams();
+                grundLayout.addRule(RelativeLayout.BELOW, letztesWertfeld.getId());
+                getLbUnDoneGrund().setLayoutParams(grundLayout);
+                if (obj.isNew()) {
+                    getLbUnDoneGrund().setVisibility(View.GONE);
+                    getAcUnDoneGrund().setVisibility(View.GONE);
+                }
+
+                if ("empty".contentEquals(getTvModel().getText())) getTvModel().setText("");
+            }
         };
         viewHolder.updateView();
     }

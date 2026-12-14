@@ -7,13 +7,15 @@ import android.support.v7.app.AppCompatActivity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
-import android.widget.TextView;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 
+import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.R;
+import de.eneko.nekomobile.controllers.ApartmentPhotos;
 import de.eneko.nekomobile.activities.adapter.NutzerTodosListViewAdapter;
 import de.eneko.nekomobile.activities.models.NutzerModel;
 import de.eneko.nekomobile.beans.ToDo;
@@ -25,11 +27,14 @@ public class NutzerTodosListActivity extends AppCompatActivity implements Adapte
     private NutzerTodosListViewAdapter mAdapter = null;
     private ArrayList<ToDo> datasource = new ArrayList<ToDo>();
     private ListView mListView = null;
-    private TextView titleTextView;
+    private static final String SELECTED_PHOTO = "selectedPhoto";
+    private ApartmentPhotoGallery gallery;
 
     @Override
     public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-        ToDo todo =  mAdapter.getItem(i);
+        Object item = adapterView.getItemAtPosition(i);
+        if (!(item instanceof ToDo)) return;
+        ToDo todo = (ToDo) item;
         CurrentObjectNavigation.getInstance().setNutzerTodo(todo);
         Intent intent = null;
         switch (todo.getArt()){
@@ -69,6 +74,12 @@ public class NutzerTodosListActivity extends AppCompatActivity implements Adapte
                 .collect(Collectors.toList()));
         mAdapter = new NutzerTodosListViewAdapter(this,datasource);
         mListView = findViewById(R.id.listView);
+        NutzerModel resident = CurrentObjectNavigation.getInstance().getNutzer().getBaseModel();
+        resident.load();
+        gallery = new ApartmentPhotoGallery(this, mListView, new ApartmentPhotos(
+                new File(GlobalConst.PATH_NEKOMOBILE_PICTURES),
+                resident.getBean().getLiegenschaft().getAdresseOneLine(), resident.getWohnungsnummerMitLage()),
+                savedInstanceState == null ? null : savedInstanceState.getString(SELECTED_PHOTO));
         mListView.setAdapter(mAdapter);
         mListView.setOnItemClickListener(this);
 
@@ -92,7 +103,20 @@ public class NutzerTodosListActivity extends AppCompatActivity implements Adapte
             }
         }
         mAdapter.notifyDataSetChanged();
+        gallery.refresh();
     }
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(SELECTED_PHOTO, gallery.getSelectedName());
+    }
+
+    @Override
+    protected void onDestroy() {
+        gallery.close();
+        super.onDestroy();
+    }
+
     protected void exit(){
         FileHandler.getInstance().saveFile(this);
         Intent intent = new Intent(this, NutzerListActivity.class);

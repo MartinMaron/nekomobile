@@ -1,145 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/relLayout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/textview_border">
+    android:background="@drawable/meter_row_background"
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="4dp">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvRaum"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_8"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_10" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-    <ImageView
-        android:id="@+id/ivStatus"
-        android:layout_width="@dimen/dp_faktor_15"
-        android:layout_height="@dimen/dp_faktor_10"
-        android:layout_toRightOf="@id/tvNummer"
-        android:clickable="true"
-        android:contentDescription="@string/empty" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvNummer"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_8"
-        android:layout_toRightOf="@id/tvRaum"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_10" />
+                <TextView
+                    android:id="@+id/tvRaum"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="@dimen/dp_faktor_8"
+                    android:contentDescription="@string/empty"
+                    android:textColor="@color/navy"
+                    android:textStyle="bold"
+                    android:textSize="@dimen/sp_faktor_10" />
 
-    <TextView
-        android:id="@+id/tvLetzterWert"
-        android:layout_width="@dimen/dp_faktor_60"
-        android:layout_height="@dimen/dp_faktor_4"
-        android:layout_below="@id/tvNummer"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_06" />
+                <TextView
+                    android:id="@+id/tvNummer"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/dp_faktor_8"
+                    android:includeFontPadding="false"
+                    android:contentDescription="@string/empty"
+                    android:textColor="@color/navy"
+                    android:textStyle="bold"
+                    android:textSize="@dimen/sp_faktor_10" />
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/lbAktuell"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_4"
-        android:layout_below="@id/tvLetzterWert"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_04" />
+            <TextView
+                android:id="@+id/tvLetzterWert"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_4"
+                android:contentDescription="@string/empty"
+                android:textColor="@color/navy"
+                android:textSize="@dimen/sp_faktor_06" />
 
-    <TextView
-        android:id="@+id/lbStichtag"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_4"
-        android:layout_below="@id/tvLetzterWert"
-        android:layout_toRightOf="@id/tvAktuell"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_04" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvAktuell"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_16"
-        android:layout_below="@id/lbAktuell"
-        android:background="@drawable/textview_border"
-        android:contentDescription="@string/empty"
-        android:gravity="center_vertical"
-        android:paddingLeft="@dimen/dp_faktor_2"
-        android:textAlignment="gravity"
-        android:textColor="@color/dark_slate_gray"
+                <TextView
+                    android:id="@+id/lbAktuell"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="2dp"
+                    android:layout_height="@dimen/dp_faktor_4"
+                    android:contentDescription="@string/empty"
+                    android:textColor="@color/navy"
+                    android:textSize="@dimen/sp_faktor_04" />
 
-        android:textSize="@dimen/sp_faktor_10" />
+                <TextView
+                    android:id="@+id/lbStichtag"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:layout_height="@dimen/dp_faktor_4"
+                    android:contentDescription="@string/empty"
+                    android:textColor="@color/navy"
+                    android:textSize="@dimen/sp_faktor_04" />
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvStichtag"
-        android:layout_width="@dimen/dp_faktor_30"
-        android:layout_height="@dimen/dp_faktor_16"
-        android:layout_below="@id/lbStichtag"
-        android:layout_toRightOf="@id/tvAktuell"
-        android:background="@drawable/textview_border"
-        android:contentDescription="@string/empty"
-        android:gravity="center_vertical"
-        android:paddingLeft="@dimen/dp_faktor_2"
-        android:textAlignment="gravity"
-        android:textColor="@color/black"
-        android:textSize="@dimen/sp_faktor_10" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
-    <ImageView
-        android:id="@+id/ivPhoto"
-        android:layout_width="@dimen/dp_faktor_15"
-        android:layout_height="@dimen/dp_faktor_10"
-        android:layout_below="@id/ivStatus"
-        android:layout_toRightOf="@id/tvNummer"
-        android:src="@drawable/icon_camera"
-        app:srcCompat="@drawable/icon_camera" />
+                <TextView
+                    android:id="@+id/tvAktuell"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="2dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:background="@drawable/meter_value_background"
+                    android:contentDescription="@string/empty"
+                    android:gravity="end|center_vertical"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="10dp"
+                    android:textAlignment="gravity"
+                    android:textColor="@color/dark_slate_gray"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
 
-    <ImageView
-        android:id="@+id/ivDetail"
-        android:layout_width="@dimen/dp_faktor_15"
-        android:layout_height="@dimen/dp_faktor_10"
-        android:layout_below="@id/ivPhoto"
-        android:layout_toRightOf="@id/tvStichtag"
-        android:clickable="true"
-        android:contentDescription="@string/empty"
-        android:src="@drawable/icon_montage"
-        app:srcCompat="@drawable/icon_montage" />
+                <TextView
+                    android:id="@+id/tvStichtag"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="2dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:background="@drawable/meter_value_background"
+                    android:contentDescription="@string/empty"
+                    android:gravity="end|center_vertical"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="10dp"
+                    android:textAlignment="gravity"
+                    android:textColor="@color/black"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/lbDisplayBesonderheiten"
-        android:layout_width="@dimen/dp_faktor_120"
-        android:layout_height="@dimen/dp_faktor_8"
-        android:layout_alignBottom="@id/ivStatus"
-        android:layout_toRightOf="@id/ivStatus"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_08" />
+        <LinearLayout
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/lbDisplayBewertungHKArt"
-        android:layout_width="@dimen/dp_faktor_120"
-        android:layout_height="@dimen/dp_faktor_12"
-        android:layout_below="@id/lbDisplayBesonderheiten"
-        android:layout_toRightOf="@id/ivPhoto"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_08" />
+            <ImageView
+                android:id="@+id/ivStatus"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_10"
+                android:clickable="true"
+                android:contentDescription="@string/empty" />
 
-    <TextView
-        android:id="@+id/lbDisplayBewertung"
-        android:layout_width="@dimen/dp_faktor_120"
-        android:layout_height="@dimen/dp_faktor_12"
-        android:layout_below="@id/lbDisplayBewertungHKArt"
-        android:layout_toRightOf="@id/ivDetail"
-        android:contentDescription="@string/empty"
-        android:textColor="@color/navy"
-        android:textSize="@dimen/sp_faktor_08" />
+            <ImageView
+                android:id="@+id/ivPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:src="@drawable/icon_camera"
+                app:srcCompat="@drawable/icon_camera" />
 
+            <ImageView
+                android:id="@+id/ivDetail"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_10"
+                android:clickable="true"
+                android:contentDescription="@string/empty"
+                android:src="@drawable/icon_montage"
+                app:srcCompat="@drawable/icon_montage" />
+        </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/lbDisplayBesonderheiten"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_8"
+                android:contentDescription="@string/empty"
+                android:textColor="@color/navy"
+                android:textSize="@dimen/sp_faktor_08" />
+
+            <TextView
+                android:id="@+id/lbDisplayBewertungHKArt"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_12"
+                android:contentDescription="@string/empty"
+                android:textColor="@color/navy"
+                android:textSize="@dimen/sp_faktor_08" />
+
+            <TextView
+                android:id="@+id/lbDisplayBewertung"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dp_faktor_12"
+                android:contentDescription="@string/empty"
+                android:textColor="@color/navy"
+                android:textSize="@dimen/sp_faktor_08" />
+        </LinearLayout>
+    </LinearLayout>
 </RelativeLayout>

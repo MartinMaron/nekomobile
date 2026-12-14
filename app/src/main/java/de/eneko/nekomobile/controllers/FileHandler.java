@@ -27,7 +27,6 @@ import javax.xml.transform.stream.StreamResult;
 
 import de.eneko.nekomobile.GlobalConst;
 import de.eneko.nekomobile.beans.Route;
-import de.eneko.nekomobile.framework.dropbox.NekoDropBox;
 import de.eneko.nekomobile.framework.ftp.FTPManager;
 
 
@@ -50,7 +49,6 @@ public class FileHandler
     private static final String TAG = FileHandler.class.getName();
     private static FileHandler instance = null;
     private ArrayList<Route> allRoutes = new ArrayList<>();
-    private NekoDropBox mNekoDropBox = null;
 
     private FTPManager mFTPManager = null;
 
@@ -74,110 +72,93 @@ public class FileHandler
         return this.allRoutes;
     }
 
-    public void saveFile(Activity sourceActivity)
-    {
+    public boolean saveFile(Activity sourceActivity) {
         Route route = CurrentObjectNavigation.getInstance().getRoute();
-        if(route != null) {
-            try {
-                File nFile = FileFactory.getInstance().createXmlFile(route.getAndroidFileName());
-                File file = new File(GlobalConst.PATH_NEKOMOBILE + "/" + route.getAndroidFileName());
-                nFile.renameTo(file);
-
-                InputStream fileInputStream = new FileInputStream(file);
-                DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-                DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-                Document document = dBuilder.newDocument();
-                document.appendChild(route.toXmlElement(document));
-
-                // create the xml file
-                //transform the DOM Object to an XML File
-                TransformerFactory transformerFactory = TransformerFactory.newInstance();
-                Transformer transformer = transformerFactory.newTransformer();
-                DOMSource domSource = new DOMSource(document);
-                StreamResult streamResult = new StreamResult(file);
-
-                // If you use
-                // StreamResult result = new StreamResult(System.out);
-                // the output will be pushed to the standard output ...
-                // You can use that for debugging
-                transformer.transform(domSource, streamResult);
-
-            } catch (Exception e) {
-                Toast.makeText(sourceActivity, TAG + ":" + e.getMessage(), Toast.LENGTH_SHORT).show();
-                e.printStackTrace();
-            }
-        }
-    }
-
-    public void preLoadAllRoutes(Activity sourceActivity)
-    {
-        ArrayList<Route> tmpAllRoutes = new ArrayList<>();
+        if (route == null) return false;
+        File temporary = null;
         try {
-            File dir = new File(GlobalConst.PATH_NEKOMOBILE);
-            if (!dir.exists()) {
-                Toast.makeText(sourceActivity, TAG + ":" + dir.getAbsolutePath() + " existiert nicht.", Toast.LENGTH_SHORT).show();
+            File directory = new File(GlobalConst.PATH_NEKOMOBILE);
+            java.nio.file.Files.createDirectories(directory.toPath());
+            File target = new File(directory, route.getAndroidFileName());
+            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+            document.appendChild(route.toXmlElement(document));
+            temporary = File.createTempFile(".route-", ".tmp", directory);
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(temporary)) {
+                transformer.transform(new DOMSource(document), new StreamResult(out));
             }
-            if (!dir.canRead()) {
-                Toast.makeText(sourceActivity, TAG + ":" + dir.getAbsolutePath() + " kann nicht gelesen werden.", Toast.LENGTH_SHORT).show();
-            }
-            String[] list = dir.list();
-            if (list != null) {
-                for (String file : list) {
-                    if (file.endsWith("neko.xml") && !file.startsWith(".trashed")) {
-                        try {
-                            Route route = loadFile(GlobalConst.PATH_NEKOMOBILE + "/" + file,true, sourceActivity);
-                            Calendar validDate = Calendar.getInstance();
-                            validDate.add(Calendar.DATE, GlobalConst.DAYS_TO_ARCHIVE);
-                            if (route.getDatum().after(validDate.getTime())){
-                                tmpAllRoutes.add(route);
-                            }
-                        }catch (Exception e)
-                        {
-                            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-                            Log.e(TAG, e.getMessage(),e);
-                        }
-                    }
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-        }
-        finally
-        {
-            this.allRoutes.clear();
-            this.allRoutes.addAll(tmpAllRoutes);
-        }
-    }
-
-    public Route loadFile(String pfileName, Boolean withSubElements, Activity sourceActivity)
-    {
-        Route route = null;
-        try {
-            File file = new File(pfileName);
-            InputStream fileInputStream = new FileInputStream(file);
-
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.parse(fileInputStream);
-
-            Element element = doc.getDocumentElement();
-            element.normalize();
-            route = new Route();
-            route.updateRouteFromXmlElement(element, withSubElements);
-            route.setAndroidFileName(file.getName());
+            java.nio.file.Files.move(temporary.toPath(), target.toPath(),
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (Exception e) {
-            Toast.makeText(sourceActivity, TAG + ":" + e.getMessage() , Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
+            Toast.makeText(sourceActivity, "Route konnte nicht gespeichert werden: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Route speichern", e);
+            return false;
+        } finally {
+            if (temporary != null && temporary.exists()) temporary.delete();
         }
-        return route;
+    }
+
+    public ArrayList<String> preLoadAllRoutes() {
+        ArrayList<String> errors = new ArrayList<>();
+        allRoutes.clear();
+        File dir = new File(GlobalConst.PATH_NEKOMOBILE);
+        File[] files;
+        try {
+            files = dir.listFiles(file -> file.isFile() && file.getName().endsWith("neko.xml")
+                    && !file.getName().startsWith(".trashed"));
+        } catch (SecurityException ex) {
+            files = null;
+        }
+        if (files == null) {
+            errors.add(dir.getAbsolutePath() + " – Routenordner nicht lesbar.");
+            return errors;
+        }
+
+        Arrays.sort(files);
+        Calendar cutoff = Calendar.getInstance();
+        cutoff.add(Calendar.DATE, GlobalConst.DAYS_TO_ARCHIVE);
+        for (File file : files) {
+            try {
+                Route route = readRoute(file);
+                if (route.getDatum().after(cutoff.getTime())) allRoutes.add(route);
+            } catch (Exception ex) {
+                String reason = ex.getMessage();
+                if (ex instanceof org.xml.sax.SAXParseException) {
+                    int line = ((org.xml.sax.SAXParseException) ex).getLineNumber();
+                    reason = "Ungültiges XML" + (line > 0 ? " in Zeile " + line : "") + ".";
+                }
+                errors.add(file.getName() + " – " + (reason == null ? "Datei nicht lesbar." : reason));
+                Log.w(TAG, "Routendatei nicht gelesen: " + file.getName(), ex);
+            }
+        }
+        return errors;
+    }
+
+    private Route readRoute(File file) throws Exception {
+        try (java.io.BufferedInputStream input = new java.io.BufferedInputStream(new FileInputStream(file))) {
+            input.mark(4);
+            int first = input.read();
+            if (first < 0 || (first == 0xef && input.read() == 0xbb && input.read() == 0xbf && input.read() < 0)) {
+                throw new java.io.IOException("Datei ist leer.");
+            }
+            input.reset();
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Element element = builder.parse(input).getDocumentElement();
+            if (!"route".equalsIgnoreCase(element.getTagName())) {
+                throw new java.io.IOException("Das XML enthält keine Route.");
+            }
+            Route route = new Route();
+            route.updateRouteFromXmlElement(element, true);
+            if (route.getDatum() == null) throw new java.io.IOException("Routendatum fehlt oder ist ungültig.");
+            route.setAndroidFileName(file.getName());
+            return route;
+        }
     }
 
     public void archiveAllFiles() {
         moveFilesToArchive(GlobalConst.PATH_NEKOMOBILE);
         moveFilesToArchive(GlobalConst.PATH_SONTEX);
-        moveFilesToArchive(GlobalConst.PATH_EXIM);
         moveFilesToArchive(GlobalConst.PATH_QUNDIS);
     }
 
@@ -190,6 +171,7 @@ public class FileHandler
         File dir = new File(pHomeDevicePath);
         if (dir != null && dir.listFiles() != null && dir.listFiles().length > 0) {
             for (File loopfile : Arrays.stream(dir.listFiles()).collect(Collectors.toList())) {
+                if (GlobalConst.isRetiredTransferFile(loopfile.getName())) continue;
                 if (loopfile.isFile() && loopfile.exists()) {
                     archiveFile(archivePath, loopfile);
                 }
@@ -204,14 +186,6 @@ public class FileHandler
         String lastModifiedString = zeitformat.format(new Date(file.lastModified()));
         file.renameTo(new File(archivePath,lastModifiedString + "_" + file.getName()));
         file.delete();
-    }
-
-    public NekoDropBox getNekoDropBox() {
-        return mNekoDropBox;
-    }
-
-    public void setNekoDropBox(NekoDropBox nekoDropBox) {
-        mNekoDropBox = nekoDropBox;
     }
 
     public FTPManager getFTPManager() {

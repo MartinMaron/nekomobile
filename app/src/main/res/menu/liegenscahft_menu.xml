@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/showMode"
         android:title="Ansicht"
+        app:iconTint="?attr/nekoBarIconTint"
         android:icon="@drawable/icon_speaker_off"
         app:showAsAction="collapseActionView|ifRoom"/>
 </menu>

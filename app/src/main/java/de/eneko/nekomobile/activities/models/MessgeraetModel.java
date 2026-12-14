@@ -593,6 +593,11 @@ public class MessgeraetModel extends Basemodel {
         mReihenanordnung = reihenanordnung;
     }
 
+    public boolean allowsStichtagInput() {
+        String art = getArt();
+        return !"KWZ".equals(art) && !"WWZ".equals(art) && !"STZ".equals(art);
+    }
+
     public String getArt() {
         return getBean().getArt();
     }

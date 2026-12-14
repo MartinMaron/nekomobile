@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+        android:background="@color/home_canvas" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,13 +8,16 @@
     android:padding="@dimen/dp_faktor_2">
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbDescription"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:text="@string/rwm_detail_lb_nummer"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/tvDisplay"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="@dimen/dp_faktor_40"
@@ -23,12 +27,14 @@
         android:textSize="@dimen/sp_faktor_08" />
 
     <TextView
+        android:textColor="@color/home_secondary"
         android:id="@+id/lbBemerkung"
         android:layout_width="@dimen/dp_faktor_70"
-        android:layout_height="@dimen/dp_faktor_4"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dp_faktor_4"
         android:text="@string/rwm_detail_lb_Bemerkung"
         android:layout_below="@id/tvDisplay"
-        android:textSize="@dimen/sp_faktor_05" />
+        android:textSize="@dimen/sp_faktor_06" />
 
     <ImageView
         android:id="@+id/ivStatus"
@@ -38,6 +44,8 @@
         android:layout_toRightOf="@id/tvDisplay" />
 
     <EditText
+        android:textColorHint="@color/home_secondary"
+        android:textColor="@color/home_text"
         android:id="@+id/etBemerkung"
         android:layout_width="@dimen/dp_faktor_70"
         android:layout_height="match_parent"

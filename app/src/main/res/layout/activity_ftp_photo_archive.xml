@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/home_canvas"
+    android:focusableInTouchMode="true"
+    android:padding="12dp">
+
+    <EditText
+        android:id="@+id/archiveSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:singleLine="true"
+        android:inputType="textPostalAddress"
+        android:imeOptions="actionDone"
+        android:textColor="@color/home_text"
+        android:textColorHint="@color/home_secondary"
+        android:hint="@string/ftp_archive_search" />
+
+    <com.github.chrisbanes.photoview.PhotoView
+        android:id="@+id/archivePreview"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/home_surface"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/archiveStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:textColor="@color/home_secondary"
+        android:accessibilityLiveRegion="polite" />
+
+    <Button
+        android:id="@+id/archiveRetry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/ftp_archive_retry"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/archiveEntries"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:choiceMode="singleChoice"
+        android:divider="@color/home_line"
+        android:dividerHeight="1dp" />
+</LinearLayout>

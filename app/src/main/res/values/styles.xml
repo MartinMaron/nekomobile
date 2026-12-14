@@ -1,11 +1,27 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+    <style name="FtpTestDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/ui_accent</item>
+    </style>
+
+    <attr name="nekoBarIconTint" format="color|reference" />
+
+    <style name="NekoThemeBase" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="nekoBarIconTint">@color/bar_text</item>
+    </style>
+    <style name="AppTheme" parent="NekoThemeBase">
+        <item name="colorPrimary">@color/bar_surface</item>
+        <item name="colorPrimaryDark">@color/bar_surface</item>
+        <item name="android:statusBarColor">@color/bar_surface</item>
+        <item name="actionBarTheme">@style/AppTheme.AppBarOverlay</item>
+        <item name="colorAccent">@color/ui_accent</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:windowBackground">@color/home_canvas</item>
+        <item name="android:colorBackground">@color/home_canvas</item>
+        <item name="colorControlNormal">@color/home_secondary</item>
+        <item name="colorControlActivated">@color/ui_accent</item>
+        <item name="android:alertDialogTheme">@style/FtpTestDialog</item>
     </style>
 
     <style name="AppTheme.NoActionBar">
@@ -13,7 +29,13 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Light">
+        <item name="android:textColorPrimary">@color/bar_text</item>
+        <item name="android:textColorSecondary">@color/bar_secondary</item>
+        <item name="colorControlNormal">@color/bar_text</item>
+        <item name="android:colorControlNormal">@color/bar_text</item>
+        <item name="colorPrimary">@color/bar_surface</item>
+    </style>
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
@@ -23,11 +45,11 @@
     </style>
 
     <style name="NegativeButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">#f00</item>
+        <item name="android:textColor">@color/ui_accent</item>
     </style>
 
     <style name="PositiveButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">#00f</item>
+        <item name="android:textColor">@color/ui_accent</item>
     </style>
 
 </resources>

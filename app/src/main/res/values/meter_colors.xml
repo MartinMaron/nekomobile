@@ -1,0 +1,5 @@
+<resources>
+    <color name="hkv_heading">@color/navy</color>
+    <color name="meter_list_canvas">#DDE2E6</color>
+    <color name="meter_value_surface">#E9ECEE</color>
+</resources>

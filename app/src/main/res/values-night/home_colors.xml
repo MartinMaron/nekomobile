@@ -1,0 +1,12 @@
+<resources>
+    <color name="home_canvas">#131B22</color>
+    <color name="home_surface">#202D38</color>
+    <color name="home_text">#EFF5FA</color>
+    <color name="home_secondary">#ACC8DC</color>
+    <color name="home_primary">#205A86</color>
+    <color name="home_line">#394B59</color>
+    <color name="ui_accent">#9BD2FC</color>
+    <color name="bar_surface">@color/home_primary</color>
+    <color name="bar_text">#FFFFFF</color>
+    <color name="bar_secondary">#E1EDF5</color>
+</resources>

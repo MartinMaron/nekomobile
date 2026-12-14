@@ -32,7 +32,7 @@ public class Messgeraet extends BaseObject implements InekoId, ItoXmlElement, Ib
     private Double mLetzter_wert = 0.0;
     private Date mLetzter_wert_datum = null;
     private Boolean mFortlaufend = false;
-    private Boolean mIsEximFunk = false;
+    private Boolean mIsEximFunk; // Preserve the original value on round trips of older tours.
     private Boolean mIsFunkSontex = false;
     private String mArt = "";
     private Integer mModel = INTEGER_NULLVALUE;
@@ -332,7 +332,7 @@ public class Messgeraet extends BaseObject implements InekoId, ItoXmlElement, Ib
             CreateDateTextNode(ret_val,"letzter_wert_datum" ,mLetzter_wert_datum);
             CreateDateTextNode(ret_val,"stichtagsdatum" ,stichtagsdatum);
             CreateTextNode(ret_val,"fortlaufend" ,mFortlaufend.toString());
-            CreateTextNode(ret_val,"isEximFunk" ,mIsEximFunk.toString());
+            if (mIsEximFunk != null) CreateTextNode(ret_val,"isEximFunk",mIsEximFunk.toString());
             CreateTextNode(ret_val,"isFunkSontex" ,mIsFunkSontex.toString());
             CreateTextNode(ret_val,"art" ,mArt);
             CreateIntegerNode(ret_val,"model" ,mModel);
@@ -541,14 +541,6 @@ public class Messgeraet extends BaseObject implements InekoId, ItoXmlElement, Ib
 
     public void setFortlaufend(Boolean fortlaufend) {
         mFortlaufend = fortlaufend;
-    }
-
-    public Boolean getEximFunk() {
-        return mIsEximFunk;
-    }
-
-    public void setEximFunk(Boolean eximFunk) {
-        mIsEximFunk = eximFunk;
     }
 
     public Boolean getFunkSontex() {

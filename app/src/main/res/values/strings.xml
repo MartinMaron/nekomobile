@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Neko Mobile</string>
-    <string name="datenaustausch_mit_dropbox">Datenaustausch mit Dropbox</string>
     <string name="routen_oeffnen">Routen öffnen</string>
     <string name="dateien_archivieren">Dateien archivieren</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
@@ -54,4 +53,36 @@
     <string name="dateien_herunterladen">Dateien herunterladen</string>
     <string name="dateien_uload">Dateien absenden</string>
     <string name="bilder_upload">Bilder Hochladen</string>
+    <string name="ftp_test_title">FTP-Download testen</string>
+    <string name="ftp_test_prompt">Dateiname in /%1$s. Der Download wird im öffentlichen Ordner Downloads gespeichert.</string>
+    <string name="ftp_test_storage_permission">Zum Speichern in Downloads wird die Speicherfreigabe benötigt.</string>
+    <string name="ftp_test_start">Herunterladen</string>
+    <string name="ftp_test_running">Lade %1$s …</string>
+    <string name="ftp_test_result">Gespeichert in Downloads: %1$s (%2$d Bytes).</string>
+    <string name="ftp_upload_test_title">FTP-Upload testen</string>
+    <string name="ftp_upload_folder_hint">Unterordner (optional), z. B. Objekt/Gerät</string>
+    <string name="ftp_upload_confirm">Datei: %1$s\nZielordner: /%2$s\nFehlende Unterordner werden angelegt. Eine gleichnamige Datei kann ersetzt werden.</string>
+    <string name="ftp_upload_start">Hochladen</string>
+    <string name="ftp_upload_running">Lade %1$s hoch …</string>
+    <string name="ftp_upload_result">Hochgeladen: /%1$s/%2$s (%3$d Bytes).</string>
+    <string name="ftp_upload_unreadable">Die ausgewählte Datei konnte nicht gelesen werden.</string>
+    <string name="model_picker_title">Zählermodell auswählen</string>
+    <string name="model_filter_empty">Keine passenden Modelle. Tippe auf einen aktiven Filter, um ihn zu entfernen.</string>
+    <string name="meter_photo">Zähler fotografieren</string>
+    <string name="funkmodul_auswaehlen">Funkmodul auswählen</string>
+    <string name="webes_select">Auswahl</string>
+    <string name="webes_parameter_title">WEBES-Grundparameter auswählen</string>
+    <string name="webes_front">Frontansicht</string>
+    <string name="webes_dimensions">Abmessung</string>
+    <string name="apartment_photos">Fotos der Wohnung</string>
+    <string name="gallery_loading">Fotos werden geladen …</string>
+    <string name="gallery_empty">Für diese Wohnung sind keine Fotos im Bilderordner.</string>
+    <string name="gallery_unavailable">Der Bilderordner lässt sich nicht lesen.</string>
+    <string name="gallery_photo_label">Foto %1$d · %2$s</string>
+    <string name="gallery_open_photo">%1$s. Großansicht öffnen</string>
+    <string name="gallery_rotate">90° drehen</string>
+    <string name="gallery_close">Schließen</string>
+    <string name="gallery_delete">Löschen</string>
+    <string name="gallery_confirm_delete">Dieses Foto vom Gerät löschen?</string>
+    <string name="gallery_change_failed">Änderung fehlgeschlagen. %1$s</string>
 </resources>
