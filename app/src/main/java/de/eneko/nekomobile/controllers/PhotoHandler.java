@@ -20,6 +20,9 @@ import java.util.ArrayList;
 public class PhotoHandler {
     private static final String TAG = PhotoHandler.class.getName();
     public static final int REQUEST_CAPTURE_IMAGE = 100;
+    private static final long TARGET_PHOTO_BYTES = 400 * 1024;
+    private static final long MAX_DECODE_PIXELS = 8_000_000;
+    private static final int MIN_JPEG_QUALITY = 75;
     private static ArrayList<File> photofiles = null;
 
 
@@ -96,12 +99,17 @@ public class PhotoHandler {
         try {
             long modified = file.lastModified();
             long length = file.length();
+            if (!file.isFile() || length == 0) return null;
+            // Do not repeatedly recompress photos that already fit the budget.
+            if (length <= TARGET_PHOTO_BYTES) return file;
             String orientation = new ExifInterface(file.getPath()).getAttribute(ExifInterface.TAG_ORIENTATION);
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(file.getPath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
             int sample = 1;
-            while (bounds.outWidth / sample / 2 >= 100 && bounds.outHeight / sample / 2 >= 100) {
+            // Bound bitmap memory for very large camera images, not the output resolution.
+            while ((long) (bounds.outWidth / sample) * (bounds.outHeight / sample) > MAX_DECODE_PIXELS) {
                 sample *= 2;
             }
             BitmapFactory.Options options = new BitmapFactory.Options();
@@ -109,13 +117,35 @@ public class PhotoHandler {
             bitmap = BitmapFactory.decodeFile(file.getPath(), options);
             if (bitmap == null) return null;
             resized = File.createTempFile("nekomobile-", ".part", file.getParentFile());
-            try (FileOutputStream stream = new FileOutputStream(resized)) {
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)) return null;
-            }
-            if (orientation != null) {
-                ExifInterface output = new ExifInterface(resized.getPath());
-                output.setAttribute(ExifInterface.TAG_ORIENTATION, orientation);
-                output.saveAttributes();
+            while (true) {
+                writeJpeg(bitmap, resized, 100, orientation);
+                if (resized.length() <= TARGET_PHOTO_BYTES) break;
+                writeJpeg(bitmap, resized, MIN_JPEG_QUALITY, orientation);
+                if (resized.length() <= TARGET_PHOTO_BYTES) {
+                    // Find the highest JPEG quality that fits, including EXIF metadata.
+                    int best = MIN_JPEG_QUALITY;
+                    int low = MIN_JPEG_QUALITY + 1;
+                    int high = 99;
+                    while (low <= high) {
+                        int quality = (low + high) / 2;
+                        writeJpeg(bitmap, resized, quality, orientation);
+                        if (resized.length() <= TARGET_PHOTO_BYTES) {
+                            best = quality;
+                            low = quality + 1;
+                        } else {
+                            high = quality - 1;
+                        }
+                    }
+                    writeJpeg(bitmap, resized, best, orientation);
+                    break;
+                }
+                // Reduce dimensions only when good JPEG quality cannot fit.
+                int width = Math.max(1, (int) (bitmap.getWidth() * 0.85));
+                int height = Math.max(1, (int) (bitmap.getHeight() * 0.85));
+                if (width == bitmap.getWidth() && height == bitmap.getHeight()) return null;
+                Bitmap smaller = Bitmap.createScaledBitmap(bitmap, width, height, true);
+                bitmap.recycle();
+                bitmap = smaller;
             }
             if (!file.isFile() || file.lastModified() != modified || file.length() != length) return null;
             Files.move(resized.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE,
@@ -127,6 +157,19 @@ public class PhotoHandler {
         } finally {
             if (bitmap != null) bitmap.recycle();
             if (resized != null) resized.delete();
+        }
+    }
+
+    private void writeJpeg(Bitmap bitmap, File target, int quality, String orientation) throws IOException {
+        try (FileOutputStream stream = new FileOutputStream(target)) {
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)) {
+                throw new IOException("JPEG konnte nicht gespeichert werden");
+            }
+        }
+        if (orientation != null) {
+            ExifInterface output = new ExifInterface(target.getPath());
+            output.setAttribute(ExifInterface.TAG_ORIENTATION, orientation);
+            output.saveAttributes();
         }
     }
 
