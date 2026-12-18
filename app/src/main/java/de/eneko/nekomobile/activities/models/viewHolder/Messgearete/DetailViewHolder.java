@@ -241,9 +241,11 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
         if (getCbDefekt() != null) getCbDefekt().setChecked(getBasemodel().getDefekt());
 
         if (getSpNewModel() != null && getBasemodel().getZielmodel() > 0) {
-            getSpNewModel().setSelection(
-                       spNewModelAdapter.getPosition(Dict.getInstance().getZaehlerModel(getBasemodel().getZielmodel()))
-            );
+            ZaehlerModel assigned = Dict.getInstance().getZaehlerModel(getBasemodel().getZielmodel());
+            if (assigned != null) {
+                if (spNewModelAdapter.getPosition(assigned) < 0) spNewModelAdapter.add(assigned);
+                getSpNewModel().setSelection(spNewModelAdapter.getPosition(assigned));
+            }
         }
 
         if (getSpNewModel() != null) {
@@ -317,11 +319,7 @@ public class DetailViewHolder extends MessgeraetBaseViewHolder {
 }
 
     public ZaehlerModel getZaehlerModelById(Integer pId){
-        List<ZaehlerModel> q = Dict.getInstance().getZaehlerModels()
-                .stream()
-                .filter(r -> r.getId().equals(pId))
-                .collect(Collectors.toList());
-        return q.size() > 0 ? q.get(0): null ;
+        return Dict.getInstance().getZaehlerModel(pId);
     }
 
 

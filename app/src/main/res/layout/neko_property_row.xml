@@ -1,0 +1,10 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="72dp"
+    android:gravity="center_vertical"
+    android:background="@drawable/home_surface"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="12dp"
+    android:textColor="@color/home_text"
+    android:textSize="17sp" />

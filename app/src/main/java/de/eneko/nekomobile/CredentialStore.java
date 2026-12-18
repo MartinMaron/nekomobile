@@ -20,7 +20,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/** Device-local credentials, shared by the FTP and Sontex clients. */
+/** Device-local credentials, shared by the FTP, Sontex and NEKO clients. */
 public final class CredentialStore {
     private static final String KEY = "nekomobile.transfer.credentials.v1";
     private static final String CIPHER = "AES/GCM/NoPadding";
@@ -29,14 +29,21 @@ public final class CredentialStore {
     public final String password;
     public final String token;
 
-    public CredentialStore(String user, String password, String token) {
+    public final String nekoApiToken;
+
+    public CredentialStore(String user, String password, String token, String nekoApiToken) {
+        this.nekoApiToken = normalizeToken(nekoApiToken);
         this.user = user.trim();
         this.password = password;
-        this.token = token.trim().replaceFirst("(?i)^Bearer(?:\\s+|$)", "").trim();
+        this.token = normalizeToken(token);
+    }
+
+    static String normalizeToken(String value) {
+        return value.trim().replaceFirst("(?i)^Bearer(?:\\s+|$)", "").trim();
     }
 
     public boolean complete() {
-        return !user.isEmpty() && !password.isEmpty() && !token.isEmpty();
+        return !user.isEmpty() && !password.isEmpty() && !token.isEmpty() && !nekoApiToken.isEmpty();
     }
 
     public static synchronized CredentialStore read(Context context) throws IOException {
@@ -45,23 +52,37 @@ public final class CredentialStore {
             // Optional one-time provisioning by the developer's local adb script.
             File seed = new File(context.getNoBackupFilesDir(), "credentials.import");
             if (seed.isFile() && BuildConfig.DEBUG) {
-                CredentialStore values = decode(Files.readAllBytes(seed.toPath()));
+                JSONObject imported = new JSONObject(new String(Files.readAllBytes(seed.toPath()), StandardCharsets.UTF_8));
+                if (!imported.has("nekoApiToken")) {
+                    imported.put("nekoApiToken", hasStoredCredentials(file)
+                            ? readStored(context, file).nekoApiToken : env("NEKO_API_TOKEN"));
+                }
+                CredentialStore values = decode(imported);
                 values.save(context);
                 return values;
             }
-            if (!file.getBaseFile().exists() && !new File(file.getBaseFile() + ".bak").exists()) {
-                CredentialStore initial = new CredentialStore(env("NEKO_FTP_USER"), env("NEKO_FTP_PASSWORD"), env("NEKO_SONTEX_TOKEN"));
-                initial.save(context);
-                return initial;
-            }
-            byte[] data = file.readFully();
-            if (data.length < IV_BYTES + 16) throw new IOException("Zugangsdaten sind beschädigt.");
-            Cipher cipher = Cipher.getInstance(CIPHER);
-            cipher.init(Cipher.DECRYPT_MODE, key(false), new GCMParameterSpec(128, Arrays.copyOf(data, IV_BYTES)));
-            return decode(cipher.doFinal(data, IV_BYTES, data.length - IV_BYTES));
+            return readStored(context, file);
         } catch (Exception ex) {
             throw new IOException("Zugangsdaten nicht lesbar. Bitte über das Menü neu hinterlegen.", ex);
         }
+    }
+
+    private static boolean hasStoredCredentials(AtomicFile file) {
+        return file.getBaseFile().exists() || new File(file.getBaseFile() + ".bak").exists();
+    }
+
+    private static CredentialStore readStored(Context context, AtomicFile file) throws Exception {
+        if (!hasStoredCredentials(file)) {
+            CredentialStore initial = new CredentialStore(env("NEKO_FTP_USER"), env("NEKO_FTP_PASSWORD"), env("NEKO_SONTEX_TOKEN"), env("NEKO_API_TOKEN"));
+            initial.save(context);
+            return initial;
+        }
+        byte[] data = file.readFully();
+        if (data.length < IV_BYTES + 16) throw new IOException("Zugangsdaten sind beschädigt.");
+        Cipher cipher = Cipher.getInstance(CIPHER);
+        cipher.init(Cipher.DECRYPT_MODE, key(false), new GCMParameterSpec(128, Arrays.copyOf(data, IV_BYTES)));
+        byte[] plain = cipher.doFinal(data, IV_BYTES, data.length - IV_BYTES);
+        return decode(new JSONObject(new String(plain, StandardCharsets.UTF_8)));
     }
 
     public static CredentialStore ftp(Context context) throws IOException {
@@ -78,7 +99,7 @@ public final class CredentialStore {
             FileOutputStream out = null;
             try {
                 byte[] plain = new JSONObject().put("user", user).put("password", password)
-                        .put("token", token).toString().getBytes(StandardCharsets.UTF_8);
+                        .put("token", token).put("nekoApiToken", nekoApiToken).toString().getBytes(StandardCharsets.UTF_8);
                 Cipher cipher = Cipher.getInstance(CIPHER);
                 cipher.init(Cipher.ENCRYPT_MODE, key(true));
                 byte[] encrypted = cipher.doFinal(plain);
@@ -99,9 +120,8 @@ public final class CredentialStore {
         return new AtomicFile(new File(context.getNoBackupFilesDir(), "transfer-credentials"));
     }
 
-    private static CredentialStore decode(byte[] plain) throws Exception {
-        JSONObject json = new JSONObject(new String(plain, StandardCharsets.UTF_8));
-        return new CredentialStore(json.getString("user"), json.getString("password"), json.getString("token"));
+    private static CredentialStore decode(JSONObject json) throws Exception {
+        return new CredentialStore(json.getString("user"), json.getString("password"), json.getString("token"), json.optString("nekoApiToken", ""));
     }
 
     private static String env(String name) {

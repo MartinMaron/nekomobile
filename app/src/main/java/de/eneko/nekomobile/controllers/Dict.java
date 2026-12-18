@@ -1,5 +1,13 @@
 package de.eneko.nekomobile.controllers;
 
+import android.content.Context;
+import android.util.Log;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,12 +44,7 @@ public class Dict {
     }
 
     public void initializeHelpers(MainActivity mainActivity) {
-        String[] _zaehlermodele = mainActivity.getResources().getStringArray(R.array.zaehler_modele);
-        mZaehlerModels.clear();
-        for (String strTemp : _zaehlermodele){
-            String[] _line = strTemp.split("@");
-            mZaehlerModels.add(new ZaehlerModel(_line[0],_line[1],_line[2], _line[3],_line[4],_line[5],_line[6],_line[7],_line[8],_line[9],_line[10],_line[11],_line[12]));
-        }
+        loadCatalog(mainActivity);
 
         String[] _funkmodele = mainActivity.getResources().getStringArray(R.array.funk_modele);
         mFunkModels.clear();
@@ -82,20 +85,53 @@ public class Dict {
         return  ret_val;
     }
 
-    private ArrayList<ZaehlerModel> mZaehlerModels = new ArrayList<>();
-    public ArrayList<ZaehlerModel> getZaehlerModels() {
-        return mZaehlerModels;
+    private volatile MeterCatalog catalog;
+
+    private Path catalogPath(Context context) {
+        return context.getFilesDir().toPath().resolve("zaehlermodelle-v1.txt");
     }
-    public ZaehlerModel getZaehlerModel(Integer modelId) {
-        ZaehlerModel ret_val = null;
-        if (modelId != 0) {
-            ArrayList<ZaehlerModel> q2 = new ArrayList<ZaehlerModel>();
-            List<ZaehlerModel> q = Dict.getInstance().getZaehlerModels().stream()
-                    .filter(item -> item.getId().equals(modelId))
-                    .collect(Collectors.toList());
-            ret_val = q.size() > 0 ? q.get(0) : null ;
+
+    private synchronized void loadCatalog(Context context) {
+        if (catalog != null) return;
+        Path path = catalogPath(context);
+        if (Files.exists(path)) {
+            try {
+                catalog = MeterCatalog.read(path);
+                return;
+            } catch (IOException e) {
+                Log.w("Dict", "Lokaler Modellkatalog konnte nicht gelesen werden", e);
+            }
         }
-        return  ret_val;
+        catalog = MeterCatalog.bundled(context.getResources().getStringArray(R.array.zaehler_modele));
+    }
+
+    public void updateCatalog(Context context, String nekoApiToken) throws IOException {
+        MeterCatalog next = MeterCatalog.download(nekoApiToken);
+        synchronized (this) {
+            loadCatalog(context);
+            next.retainHistoricalModels(catalog);
+            next.save(catalogPath(context));
+            catalog = next;
+        }
+    }
+
+    public String catalogStatus(Context context) {
+        loadCatalog(context);
+        MeterCatalog current = catalog;
+        String source = current.updated == 0 ? "Mitgelieferte Liste" : "Zuletzt aktualisiert am "
+                + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(current.updated));
+        long count = current.active.stream().filter(model -> model.getId() != -1).count();
+        return source + " · " + count + " Modelle";
+    }
+
+    public ArrayList<ZaehlerModel> getZaehlerModels() {
+        MeterCatalog current = catalog;
+        return current == null ? new ArrayList<>() : new ArrayList<>(current.active);
+    }
+
+    public ZaehlerModel getZaehlerModel(Integer modelId) {
+        MeterCatalog current = catalog;
+        return current == null || modelId == null || modelId == 0 ? null : current.byId.get(modelId);
     }
 
     private ArrayList<FunkModel> mFunkModels = new ArrayList<>();

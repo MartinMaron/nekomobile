@@ -54,6 +54,13 @@
         <activity android:name=".activities.detail.Messgeraete.MessgaeretBewertungActivity"
             android:screenOrientation="portrait"
             />
+        <activity android:name=".activities.nekoauskunft.NekoliegenschaftdetailActivity"
+            android:exported="false"
+            android:label="@string/neko_property_detail_title" />
+        <activity android:name=".activities.nekoauskunft.NekoliegenschaftListActivity"
+            android:exported="false"
+            android:label="@string/neko_properties_title"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
         <activity android:name=".activities.FtpPhotoArchiveActivity"
             android:exported="false"
             android:label="@string/ftp_archive_title"

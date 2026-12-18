@@ -85,4 +85,11 @@
     <string name="gallery_delete">Löschen</string>
     <string name="gallery_confirm_delete">Dieses Foto vom Gerät löschen?</string>
     <string name="gallery_change_failed">Änderung fehlgeschlagen. %1$s</string>
+    <string name="neko_properties_title">NEKO-Liegenschaften</string>
+    <string name="neko_property_query">Adresse oder Objektname</string>
+    <string name="neko_property_search">Suchen</string>
+    <string name="neko_property_empty_query">Bitte mindestens 3 Zeichen eingeben.</string>
+    <string name="neko_property_loading">Liegenschaften werden gesucht …</string>
+    <string name="neko_property_empty">Keine Liegenschaften gefunden.</string>
+    <string name="neko_property_detail_title">Liegenschaft</string>
 </resources>

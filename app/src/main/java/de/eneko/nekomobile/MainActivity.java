@@ -40,6 +40,7 @@ import de.eneko.nekomobile.framework.ftp.PublicDownloads;
 import java.io.IOException;
 
 import de.eneko.nekomobile.activities.FtpPhotoArchiveActivity;
+import de.eneko.nekomobile.activities.nekoauskunft.NekoliegenschaftListActivity;
 import de.eneko.nekomobile.controllers.Dict;
 import de.eneko.nekomobile.controllers.FileHandler;
 import de.eneko.nekomobile.framework.ftp.FTPManager;
@@ -132,6 +133,8 @@ public class MainActivity extends AppCompatActivity
         findViewById(R.id.btCmdFtpPhotoUpload).setOnClickListener(v ->
                 FileHandler.getInstance().getFTPManager().start(FTPManager.Action.PHOTOS));
 
+        findViewById(R.id.btNekoProperties).setOnClickListener(v ->
+                startActivity(new Intent(this, NekoliegenschaftListActivity.class)));
         findViewById(R.id.btFtpArchive).setOnClickListener(v ->
                 startActivity(new Intent(this, FtpPhotoArchiveActivity.class)));
 

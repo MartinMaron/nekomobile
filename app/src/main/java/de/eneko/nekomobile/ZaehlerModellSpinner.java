@@ -34,8 +34,8 @@ public class ZaehlerModellSpinner extends AppCompatSpinner {
         super(context, attrs, android.support.v7.appcompat.R.attr.spinnerStyle, android.widget.Spinner.MODE_DIALOG);
     }
 
-    private enum Gruppe {
-        FAMILIE("Hersteller und Produktfamilie", "Sontex", "Qundis", "Superaqua", "Exim", "QDS"),
+    enum Gruppe {
+        FAMILIE("Hersteller", "Sontex", "Qundis", "Superaqua", "QDS"),
         ANSCHLUSS("Anschluss und Kompatibilität", "Koax", "ista", "Allmess", "Techem", "ABB",
                 "Brunata", "Deltamess", "Minol MB 3", "MUK Pollux", "Metrona", "MOE"),
         LAENGE("Baulänge", "60", "80", "110", "130", "150", "200", "260", "270", "300"),
@@ -52,7 +52,7 @@ public class ZaehlerModellSpinner extends AppCompatSpinner {
         Pattern suchmuster(String wert) {
             String muster;
             if (this == LAENGE) {
-                muster = "(?<![\\d.,])" + wert + "\\s*mm\\b";
+                muster = "(?<!\\d)(?<!\\d[.,])" + wert + "\\s*mm\\b";
             } else if (this == DURCHFLUSS) {
                 muster = "\\bqn\\s*" + wert.replace(",", "[,.]") + "(?!\\d|[.,]\\d)";
             } else {
